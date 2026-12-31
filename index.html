@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DQM4配合表" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>DQM4 配合表・スキル逆引きマネージャー</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      font-family: "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .rank-G { background: #e2e8f0; color: #334155; }
+    .rank-F { background: #dcfce7; color: #166534; }
+    .rank-E { background: #cffafe; color: #155e75; }
+    .rank-D { background: #dbeafe; color: #1e40af; }
+    .rank-C { background: #e0e7ff; color: #3730a3; }
+    .rank-B { background: #f3e8ff; color: #6b21a8; }
+    .rank-A { background: #ffedd5; color: #9a3412; }
+    .rank-S { background: #fee2e2; color: #991b1b; }
+    .rank-X { background: linear-gradient(135deg, #fef08a, #fde047, #f59e0b); color: #451a03; font-weight: 800; }
+    .family-dot { display: inline-block; width: 8px; height: 8px; border-radius: 9999px; margin-right: 5px; }
+    .tab-btn { transition: all 0.15s ease; }
+    .tab-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    .card-hover { transition: transform 0.12s ease, box-shadow 0.12s ease; }
+    .card-hover:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08); }
+    .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .toast-enter { animation: slideUp 0.22s ease-out; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px); }
+    /* iPhone Portrait & iPad Landscape Optimization */
+    html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+    body {
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    header {
+      padding-top: env(safe-area-inset-top);
+    }
+    .bottom-nav {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    @media (max-width: 767px) {
+      input[type="text"], input[type="number"], select, textarea {
+        font-size: 16px !important; /* Prevent iOS Safari auto-zoom */
+      }
+      main {
+        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important;
+      }
+      #toastContainer {
+        bottom: calc(4.8rem + env(safe-area-inset-bottom)) !important;
+        right: 0.75rem !important;
+        left: 0.75rem !important;
+      }
+      #toastContainer > div {
+        text-align: center;
+      }
+    }
+    @media (min-width: 768px) {
+      main {
+        padding-bottom: max(2rem, env(safe-area-inset-bottom));
+      }
+    }
+    .tap-target {
+      min-width: 40px;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    dialog {
+      max-height: 90dvh;
+    }
+    .skill-split-height {
+      max-height: calc(100dvh - 250px);
+      min-height: 360px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center text-white font-bold text-lg shrink-0 shadow">
+          配
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">DQM4 配合表・スキル逆引きマネージャー</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 truncate">所持チェック・特殊/4体配合・逆引き・おすすめスカウト・スキル進化ルート</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-200" id="headerProgress">所持 0 / 0</span>
+        <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-semibold border border-amber-200" id="headerGoals">目標 0</span>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs (iPad & Desktop) -->
+    <div class="hidden md:flex max-w-7xl mx-auto px-4 lg:px-6 pb-2.5 items-center gap-2">
+      <button type="button" data-tab="dex" class="tab-btn active px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200">
+        配合表・図鑑
+      </button>
+      <button type="button" data-tab="reverse" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200">
+        逆引き検索（素材→先）
+      </button>
+      <button type="button" data-tab="skill" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200">
+        スキル逆引き（捕まえる先）
+      </button>
+      <button type="button" data-tab="manage" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200">
+        進捗・データ管理
+      </button>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
+
+    <!-- TAB 1: DEX & BREEDING TABLE -->
+    <section id="tab-dex" class="space-y-3">
+      <!-- Quick Tips Banner -->
+      <div class="bg-gradient-to-r from-blue-50 via-sky-50 to-indigo-50 border border-blue-200/80 rounded-xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="text-slate-700">
+          <span class="font-bold text-blue-700">収録データ：</span>GameWith取得済みのスライム系・ドラゴン系・4体配合全22体・ソード持ちモンスターを収録。<span class="text-slate-500">（「進捗・データ管理」タブからカスタム追加・CSV/JSON読込も可能）</span>
+        </div>
+        <button type="button" id="btnOnlyEasyQuick" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition text-xs shrink-0">
+          ★ 簡単入手・おすすめだけ表示
+        </button>
+      </div>
+
+      <!-- Story Progress Filter Bar -->
+      <div class="bg-white border border-indigo-200 rounded-xl p-3 sm:p-3.5 shadow-sm space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[11px] font-bold">ストーリー進行度</span>
+            <span class="text-xs sm:text-sm font-bold text-slate-800" id="storyStageLabel">すべて表示（制限なし）</span>
+          </div>
+          <label class="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
+            <input type="checkbox" id="storyIncludeFamily" checked class="rounded text-indigo-600" />
+            <span>系統配合で狙える低ランクも含める</span>
+          </label>
+        </div>
+        <div class="flex flex-nowrap md:flex-wrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="storyStageButtons">
+          <button type="button" data-stage="7" class="stage-btn whitespace-nowrap shrink-0 px-3 py-2 md:py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm">すべて</button>
+          <button type="button" data-stage="1" class="stage-btn whitespace-nowrap shrink-0 px-3 py-2 md:py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-50">1. カレキ</button>
+          <button type="button" data-stage="2" class="stage-btn whitespace-nowrap shrink-0 px-3 py-2 md:py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-50">2. マルタ</button>
+          <button type="button" data-stage="3" class="stage-btn whitespace-nowrap shrink-0 px-3 py-2 md:py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-50">3. タイボク</button>
+          <button type="button" data-stage="4" class="stage-btn whitespace-nowrap shrink-0 px-3 py-2 md:py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-50">4. ジュヒョウ</button>
+          <button type="button" data-stage="5" class="stage-btn whitespace-nowrap shrink-0 px-3 py-2 md:py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-50">5. タイジュ</button>
+          <button type="button" data-stage="6" class="stage-btn whitespace-nowrap shrink-0 px-3 py-2 md:py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-50">6. 魔界</button>
+        </div>
+      </div>
+
+      <!-- Filters Card -->
+      <div class="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 shadow-sm space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+          <div class="md:col-span-5 relative">
+            <input id="searchInput" type="text" placeholder="No・モンスター名・出現場所・スキル・特性で検索..." class="w-full pl-3.5 pr-9 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+            <button type="button" id="clearSearchBtn" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm font-bold hidden">×</button>
+          </div>
+          <div class="md:col-span-2">
+            <select id="filterFamily" class="w-full py-2 px-2.5 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500">
+              <option value="">すべての系統</option>
+              <option value="スライム">スライム系</option>
+              <option value="ドラゴン">ドラゴン系</option>
+              <option value="自然">自然系</option>
+              <option value="魔獣">魔獣系</option>
+              <option value="物質">物質系</option>
+              <option value="悪魔">悪魔系</option>
+              <option value="ゾンビ">ゾンビ系</option>
+              <option value="???">？？？系</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <select id="filterRank" class="w-full py-2 px-2.5 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500">
+              <option value="">すべてのランク</option>
+              <option value="G">Gランク</option>
+              <option value="F">Fランク</option>
+              <option value="E">Eランク</option>
+              <option value="D">Dランク</option>
+              <option value="C">Cランク</option>
+              <option value="B">Bランク</option>
+              <option value="A">Aランク</option>
+              <option value="S">Sランク</option>
+              <option value="X">Xランク</option>
+            </select>
+          </div>
+          <div class="md:col-span-3 flex gap-2">
+            <select id="sortBy" class="flex-1 py-2 px-2.5 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500">
+              <option value="no">No順</option>
+              <option value="rankDesc">ランク高い順</option>
+              <option value="rankAsc">ランク低い順</option>
+              <option value="ease">入手しやすい順</option>
+              <option value="name">名前順</option>
+            </select>
+            <button type="button" id="resetFiltersBtn" class="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100 shrink-0">クリア</button>
+          </div>
+        </div>
+
+        <!-- Secondary Pill Filters -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-1.5" id="typeFilterPills">
+            <button type="button" data-type="all" class="type-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-white">すべて</button>
+            <button type="button" data-type="scout" class="type-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">スカウト可</button>
+            <button type="button" data-type="special" class="type-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">特殊配合</button>
+            <button type="button" data-type="four" class="type-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">4体配合</button>
+            <button type="button" data-type="easy" class="type-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100">おすすめ(簡単)</button>
+            <span class="mx-1 text-slate-300">|</span>
+            <button type="button" data-status="all" class="status-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-600 text-white">状態:すべて</button>
+            <button type="button" data-status="missing" class="status-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">未所持</button>
+            <button type="button" data-status="owned" class="status-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">所持済</button>
+            <button type="button" data-status="goal" class="status-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">目標</button>
+          </div>
+
+          <!-- Column Toggle Dropdown -->
+          <div class="relative">
+            <button type="button" id="colToggleBtn" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1">
+              <span>表示列</span>
+              <span class="text-[10px]">▼</span>
+            </button>
+            <div id="colToggleMenu" class="hidden absolute right-0 mt-1 w-44 bg-white border border-slate-200 rounded-xl shadow-lg p-2 z-20 text-xs space-y-1">
+              <label class="flex items-center gap-2 px-2 py-1 hover:bg-slate-50 rounded cursor-pointer"><input type="checkbox" data-col="family" checked /> 系統</label>
+              <label class="flex items-center gap-2 px-2 py-1 hover:bg-slate-50 rounded cursor-pointer"><input type="checkbox" data-col="ease" checked /> 入手しやすさ</label>
+              <label class="flex items-center gap-2 px-2 py-1 hover:bg-slate-50 rounded cursor-pointer"><input type="checkbox" data-col="breed" checked /> 配合元・出現場所</label>
+              <label class="flex items-center gap-2 px-2 py-1 hover:bg-slate-50 rounded cursor-pointer"><input type="checkbox" data-col="skills" checked /> 初期スキル</label>
+              <label class="flex items-center gap-2 px-2 py-1 hover:bg-slate-50 rounded cursor-pointer"><input type="checkbox" data-col="traits" /> 特性</label>
+              <label class="flex items-center gap-2 px-2 py-1 hover:bg-slate-50 rounded cursor-pointer"><input type="checkbox" data-col="usedIn" checked /> 逆引き件数</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Count -->
+      <div class="flex items-center justify-between text-xs text-slate-600 px-1">
+        <span id="dexResultCount">0 件表示中</span>
+        <span>行をクリックすると配合ツリー・逆引き・メモを開きます</span>
+      </div>
+
+      <!-- Mobile Card List (iPhone Portrait) -->
+      <div id="dexMobileCards" class="md:hidden space-y-2.5"></div>
+
+      <!-- Table (iPad Landscape & Desktop) -->
+      <div class="hidden md:block bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto scrollbar-thin max-h-[calc(100dvh-280px)]">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold whitespace-nowrap sticky top-0 z-10">
+                <th class="py-2.5 px-2.5 text-center w-20">チェック</th>
+                <th class="py-2.5 px-2.5 w-16">No</th>
+                <th class="py-2.5 px-3 min-w-[140px]">モンスター名</th>
+                <th class="py-2.5 px-2 text-center w-14">ランク</th>
+                <th class="py-2.5 px-2.5 col-family w-24">系統</th>
+                <th class="py-2.5 px-2.5 col-ease w-28 text-center">入手しやすさ</th>
+                <th class="py-2.5 px-3 col-breed min-w-[230px]">配合元（特殊/4体/系統）・出現場所</th>
+                <th class="py-2.5 px-3 col-skills min-w-[150px]">所持スキル</th>
+                <th class="py-2.5 px-3 col-traits hidden min-w-[160px]">特性</th>
+                <th class="py-2.5 px-2.5 col-usedIn text-center w-20">素材先</th>
+              </tr>
+            </thead>
+            <tbody id="dexTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="dexEmptyState" class="hidden bg-white border border-slate-200 rounded-xl py-10 text-center text-slate-500 text-sm">
+        条件に一致するモンスターが見つかりません。検索ワードやフィルタを緩めてみてください。
+      </div>
+    </section>
+
+    <!-- TAB 2: REVERSE BREEDING LOOKUP -->
+    <section id="tab-reverse" class="hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div class="flex-1 min-w-[220px]">
+            <label for="reverseSearchInput" class="block text-xs font-bold text-slate-700 mb-1">手持ちのモンスター名を入力して逆引き</label>
+            <input id="reverseSearchInput" type="text" list="monsterNameList" placeholder="例：スライム、バブルスライム、キングスライム、エスターク..." class="w-full py-2 px-3 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+            <datalist id="monsterNameList"></datalist>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="reverseQuickPicks">
+            <span class="text-xs text-slate-500 self-center mr-1">よく使う素材：</span>
+            <button type="button" data-pick="バブルスライム" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-100 text-xs font-medium text-slate-700">バブルスライム</button>
+            <button type="button" data-pick="キングスライム" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-100 text-xs font-medium text-slate-700">キングスライム</button>
+            <button type="button" data-pick="ダークスライム" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-100 text-xs font-medium text-slate-700">ダークスライム</button>
+            <button type="button" data-pick="メタルキング" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-100 text-xs font-medium text-slate-700">メタルキング</button>
+            <button type="button" data-pick="デスピサロ" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-100 text-xs font-medium text-slate-700">デスピサロ</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="reverseResultContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 3: SKILL REVERSE LOOKUP -->
+    <section id="tab-skill" class="hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">作りたいスキルから「捕まえるべきモンスター」を逆引き</h2>
+            <p class="text-xs text-slate-500">組み合わせスキル・SPスキルを選ぶと、必要な前提スキルと<strong>一番捕まえやすいモンスター＆場所</strong>を一目で表示します。</p>
+          </div>
+          <div class="flex gap-1.5 text-xs" id="skillCategoryPills">
+            <button type="button" data-cat="all" class="skill-cat-pill px-2.5 py-1 rounded-full font-semibold bg-blue-600 text-white">すべて</button>
+            <button type="button" data-cat="SP" class="skill-cat-pill px-2.5 py-1 rounded-full font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">SPスキル</button>
+            <button type="button" data-cat="組み合わせ" class="skill-cat-pill px-2.5 py-1 rounded-full font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">組み合わせ</button>
+            <button type="button" data-cat="ソード" class="skill-cat-pill px-2.5 py-1 rounded-full font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">基本ソード</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+          <div class="md:col-span-6">
+            <input id="skillSearchInput" type="text" placeholder="スキル名や特技名で検索（例：けんごうSP、ギガブレイク、メドローア、回復）..." class="w-full py-2 px-3 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="md:col-span-6 flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-slate-500">定番ショートカット：</span>
+            <button type="button" data-skill-pick="けんごうSP" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-semibold hover:bg-amber-100">けんごうSP</button>
+            <button type="button" data-skill-pick="グランスペルSP" class="px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-200 text-purple-800 font-semibold hover:bg-purple-100">グランスペルSP</button>
+            <button type="button" data-skill-pick="覚醒術士" class="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 font-semibold hover:bg-indigo-100">覚醒術士</button>
+            <button type="button" data-skill-pick="剣聖" class="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 font-semibold hover:bg-sky-100">剣聖</button>
+            <button type="button" data-skill-pick="超回復SP" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold hover:bg-emerald-100">超回復SP</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 lg:gap-4">
+        <!-- Skill List -->
+        <div class="md:col-span-5 lg:col-span-4 bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 flex justify-between">
+            <span>スキル一覧</span>
+            <span id="skillCountLabel">0 件</span>
+          </div>
+          <div id="skillListContainer" class="divide-y divide-slate-100 max-h-[320px] md:max-h-[calc(100dvh-260px)] overflow-y-auto scrollbar-thin"></div>
+        </div>
+
+        <!-- Skill Detail & Catch Guide -->
+        <div class="md:col-span-7 lg:col-span-8 md:max-h-[calc(100dvh-220px)] md:overflow-y-auto scrollbar-thin" id="skillDetailPanel"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROGRESS & DATA MANAGEMENT -->
+    <section id="tab-manage" class="hidden space-y-4">
+      <!-- Progress Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">収録モンスター所持進捗</div>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span class="text-2xl font-bold text-blue-600" id="statOwnedCount">0</span>
+            <span class="text-sm text-slate-500">/ <span id="statTotalCount">0</span> 体</span>
+            <span class="ml-auto text-sm font-bold text-slate-800" id="statOwnedPct">0%</span>
+          </div>
+          <div class="mt-2 h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="statOwnedBar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">目標（これから作る）</div>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span class="text-2xl font-bold text-amber-600" id="statGoalCount">0</span>
+            <span class="text-sm text-slate-500">体</span>
+          </div>
+          <p class="mt-2 text-[11px] text-slate-500">星マークを押したモンスターが目標リストに入ります</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">簡単入手・おすすめスカウト</div>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span class="text-2xl font-bold text-emerald-600" id="statEasyOwned">0</span>
+            <span class="text-sm text-slate-500">/ <span id="statEasyTotal">0</span> 体</span>
+          </div>
+          <p class="mt-2 text-[11px] text-slate-500">低ランク＆フィールドで直接スカウト可能</p>
+        </div>
+      </div>
+
+      <!-- Breakdown by Rank -->
+      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">ランク別 進捗</h3>
+        <div id="rankProgressGrid" class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2"></div>
+      </div>
+
+      <!-- Add Custom Monster Form -->
+      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">カスタムモンスターを追加</h3>
+            <p class="text-xs text-slate-500">未収録のモンスター（他系統の追加分など）を自分の配合表に自由に追加できます。</p>
+          </div>
+        </div>
+        <form id="addMonsterForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs sm:text-sm">
+          <input name="no" type="number" min="1" max="999" required placeholder="No (例: 100)" class="py-2 px-3 border border-slate-300 rounded-lg" />
+          <input name="name" type="text" required placeholder="モンスター名" class="py-2 px-3 border border-slate-300 rounded-lg lg:col-span-2" />
+          <select name="family" class="py-2 px-2.5 border border-slate-300 rounded-lg bg-white">
+            <option value="スライム">スライム</option>
+            <option value="ドラゴン">ドラゴン</option>
+            <option value="自然">自然</option>
+            <option value="魔獣">魔獣</option>
+            <option value="物質">物質</option>
+            <option value="悪魔">悪魔</option>
+            <option value="ゾンビ">ゾンビ</option>
+            <option value="???">???</option>
+          </select>
+          <select name="rank" class="py-2 px-2.5 border border-slate-300 rounded-lg bg-white">
+            <option value="G">G</option><option value="F">F</option><option value="E">E</option>
+            <option value="D">D</option><option value="C">C</option><option value="B">B</option>
+            <option value="A">A</option><option value="S">S</option><option value="X">X</option>
+          </select>
+          <select name="breedType" class="py-2 px-2.5 border border-slate-300 rounded-lg bg-white">
+            <option value="special">特殊配合</option>
+            <option value="four">4体配合</option>
+            <option value="family">系統配合</option>
+            <option value="scout">スカウトのみ</option>
+          </select>
+          <input name="recipe" type="text" placeholder="配合元（例: A×B / 4体の場合はA×B×C×D）" class="py-2 px-3 border border-slate-300 rounded-lg sm:col-span-2 lg:col-span-3" />
+          <input name="location" type="text" placeholder="出現場所（例: マルタ地方-トコナッツ海岸(昼夜)）" class="py-2 px-3 border border-slate-300 rounded-lg sm:col-span-2 lg:col-span-2" />
+          <input name="skills" type="text" placeholder="スキル（/区切り）" class="py-2 px-3 border border-slate-300 rounded-lg" />
+          <div class="sm:col-span-2 lg:col-span-6 flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 transition text-xs sm:text-sm">配合表に追加</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Import / Export / Reset -->
+      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">データの保存・バックアップ・一括読込</h3>
+        <p class="text-xs text-slate-500">所持チェック・目標・メモ・追加したモンスターはブラウザに自動保存されます。別の端末へ移す場合はJSONで書き出してください。</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="exportJsonBtn" class="px-3.5 py-2 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900">JSONで書き出し</button>
+          <button type="button" id="exportCsvBtn" class="px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800">CSVで書き出し</button>
+          <label class="px-3.5 py-2 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold hover:bg-blue-100 cursor-pointer">
+            JSONを読み込む
+            <input type="file" id="importJsonInput" accept=".json" class="hidden" />
+          </label>
+          <button type="button" id="resetDataBtn" class="px-3.5 py-2 rounded-lg bg-red-50 text-red-700 border border-red-200 text-xs font-semibold hover:bg-red-100 ml-auto">初期状態にリセット</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Monster Detail Modal -->
+  <dialog id="monsterModal" class="rounded-2xl shadow-2xl border border-slate-200 p-0 w-[94vw] max-w-2xl bg-white">
+    <div id="monsterModalContent" class="p-4 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto scrollbar-thin"></div>
+  </dialog>
+
+  <!-- Confirm Reset Modal -->
+  <dialog id="confirmModal" class="rounded-2xl shadow-xl border border-slate-200 p-0 w-[90vw] max-w-sm bg-white">
+    <div class="p-5 space-y-4">
+      <h3 class="text-base font-bold text-slate-900">データを初期化しますか？</h3>
+      <p class="text-xs text-slate-600">保存されている所持チェック・目標・メモ・追加したモンスターがすべて消去されます。</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="confirmCancelBtn" class="px-3.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">キャンセル</button>
+        <button type="button" id="confirmOkBtn" class="px-3.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700">初期化する</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Bottom Navigation Bar (iPhone Portrait) -->
+  <nav class="md:hidden bottom-nav fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
+    <div class="grid grid-cols-4 px-1 pt-1.5 pb-1">
+      <button type="button" data-tab="dex" class="tab-btn active flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-bold text-slate-600">
+        <span class="text-base leading-none mb-0.5">📖</span>
+        <span>配合表</span>
+      </button>
+      <button type="button" data-tab="reverse" class="tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-bold text-slate-600">
+        <span class="text-base leading-none mb-0.5">🔄</span>
+        <span>逆引き</span>
+      </button>
+      <button type="button" data-tab="skill" class="tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-bold text-slate-600">
+        <span class="text-base leading-none mb-0.5">⚔️</span>
+        <span>スキル</span>
+      </button>
+      <button type="button" data-tab="manage" class="tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-bold text-slate-600">
+        <span class="text-base leading-none mb-0.5">📊</span>
+        <span>管理</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // Verified DQM4 Dataset (extracted from GameWith pages)
+    // =========================================================================
+    const BASE_MONSTERS = [
+      // Slime Family (No.001 - No.068)
+      { no: 1, name: "スライム", family: "スライム", rank: "G", familyRecipe: "", specialRecipes: [], fourRecipe: null, locations: ["カレキ地方-カラット荒野(昼夜)"], skills: ["スラフォース", "守備力アップ1", "水ガード"], traits: ["電撃のコツ", "会心率アップ大", "ラージキラー"], lTraits: ["1〜3回行動", "いきなりピオラ", "ファイターズハイ"], note: "" },
+      { no: 2, name: "スライムコロネ", family: "スライム", rank: "G", familyRecipe: "", specialRecipes: [["スライムつむり", "フォンデュ"]], fourRecipe: null, locations: [], skills: ["スイート"], traits: ["ラブリー", "魔力の風", "最後の息吹"], lTraits: ["1〜3回行動", "やまびこ", "おだてじょうず"] },
+      { no: 3, name: "スライムタワー", family: "スライム", rank: "G", familyRecipe: "スライム系 × 魔獣系(どちらかG)", specialRecipes: [], fourRecipe: null, locations: ["カレキ地方-カレキ平原(昼夜/草むら)", "カレキ地方-ジメジメ湿原(昼夜/草むら)"], skills: ["電撃の心", "守備力アップ1", "休みガード"], traits: ["電撃のコツ", "アンチみかわし", "スモールキラー"], lTraits: ["1〜3回行動", "ツッコミ", "くじけぬ心"] },
+      { no: 4, name: "スライムつむり", family: "スライム", rank: "G", familyRecipe: "", specialRecipes: [["パールスライム", "テールイーター"]], fourRecipe: null, locations: ["カレキ地方-ジメジメ湿原(昼夜)"], skills: ["ぼうぎょ", "守備力アップ1", "封じガード"], traits: ["ときどきスカラ", "やいばのボディ", "ラブリー"], lTraits: ["1〜2回行動", "癒やしの大力", "マヒブレイク大"] },
+      { no: 5, name: "スライムツリー", family: "スライム", rank: "G", familyRecipe: "スライム系 × 自然系(どちらかG)", specialRecipes: [], fourRecipe: null, locations: ["マルタ地方-トコナッツ海岸(昼夜)"], skills: ["ナチュラル", "かしこさアップ1", "地ガード"], traits: ["ときどきインテ", "マヒ攻撃", "みかわしアップ大"], lTraits: ["1〜3回行動", "癒やしの大力", "マヒブレイク大"] },
+      { no: 6, name: "タマゴロン", family: "スライム", rank: "G", familyRecipe: "スライム系 × ドラゴン系(どちらかG)", specialRecipes: [], fourRecipe: null, locations: [], skills: ["氷結の心"], traits: ["マホキテボディ", "封じブレイク大", "ときどきピオラ"], lTraits: ["2回行動", "光のコツ", "マヒブレイク大"] },
+      { no: 7, name: "パールスライム", family: "スライム", rank: "G", familyRecipe: "スライム系 × 物質系(どちらかG)", specialRecipes: [], fourRecipe: null, locations: ["マルタ地方-トコナッツ海岸(昼夜)"], skills: ["水の心", "MPアップ1", "電撃ガード"], traits: ["ぼうえいほんのう", "ときどきスカラ", "メタルキラー"], lTraits: ["1〜3回行動", "水のコツ", "背水の陣"] },
+      { no: 8, name: "はねスライム", family: "スライム", rank: "G", familyRecipe: "", specialRecipes: [["ホイミスライム", "ピッキー"]], fourRecipe: null, locations: [], skills: ["つむじ風"], traits: ["みかわしアップ大", "回復のコツ", "マホトラ攻撃"], lTraits: ["2回行動", "魔力の強風", "風ブレイク大"] },
+      { no: 9, name: "バブルスライム", family: "スライム", rank: "G", familyRecipe: "スライム系 × ゾンビ系(どちらかG)", specialRecipes: [], fourRecipe: null, locations: ["カレキ地方-沈黙のほこら・地下1階(昼夜)"], skills: ["スラフォース", "HPアップ1", "どくガード"], traits: ["どくどくボディ", "いきなりピオラ", "どくブレイク大"], lTraits: ["1〜3回行動", "みかわしアップ大", "ラブリー"] },
+      { no: 10, name: "ホイミスライム", family: "スライム", rank: "G", familyRecipe: "スライム系 × 悪魔系(どちらかG)", specialRecipes: [], fourRecipe: null, locations: ["マルタ地方-トコナッツ海岸(昼夜)", "マルタ地方-うずしお海底(昼夜)"], skills: ["HP回復", "かしこさアップ1", "マヒガード"], traits: ["回復のコツ", "ときどきまもりの霧", "最後の息吹"], lTraits: ["2回行動", "みかわしアップ大", "マホキテボディ"] },
+      { no: 11, name: "マンドラ", family: "スライム", rank: "G", familyRecipe: "", specialRecipes: [["スライムツリー", "ナスビナーラ"]], fourRecipe: null, locations: ["カレキ地方-カレキ平原(昼夜)"], skills: ["妖精", "かしこさアップ1", "光ガード"], traits: ["みかわしアップ大", "かいひほんのう", "休みブレイク大"], lTraits: ["1〜3回行動", "最後のあがき", "全体攻撃"] },
+      { no: 12, name: "アクアスライム", family: "スライム", rank: "F", familyRecipe: "", specialRecipes: [["パールスライム", "フロッガー"]], fourRecipe: null, locations: ["マルタ地方-トコナッツ海岸(昼夜)", "マルタ地方-うずしお海底(昼夜)"], skills: ["みずげい", "すばやさアップ1", "水ガード"], traits: ["水のコツ", "いきなりピオラ", "アンチみかわし"], lTraits: ["2回行動", "みかわしアップ大", "水ブレイク大"] },
+      { no: 13, name: "ジャングラー", family: "スライム", rank: "F", familyRecipe: "", specialRecipes: [["マンドラ", "いばらドラゴン"]], fourRecipe: null, locations: [], skills: ["ウォリアー"], traits: ["ときどきバイキルト", "ときどきピオラ", "どく攻撃"], lTraits: ["1〜3回行動", "背水の陣", "ファイターズハイ"] },
+      { no: 14, name: "スノーム", family: "スライム", rank: "F", familyRecipe: "スライム系 × ゾンビ系(どちらかF / 配合後+2以上)", specialRecipes: [], fourRecipe: null, locations: [], skills: ["氷結の心"], traits: ["氷結のコツ", "いきなりピオラ", "ザキ攻撃"], lTraits: ["1〜3回行動", "氷結ブレイク大", "最後のあがき"] },
+      { no: 15, name: "スライムカルゴ", family: "スライム", rank: "F", familyRecipe: "スライム系 × 物質系(どちらかF / 配合後+2以上)", specialRecipes: [["スライムつむり", "ドロル"]], fourRecipe: null, locations: ["マルタ地方-沈没船_上層(昼夜)", "マルタ地方-沈没船_下層(昼夜)"], skills: ["てっぺき", "守備力アップ1", "爆発ガード"], traits: ["いきなりスカラ", "ときどきまもりの霧", "ぐるぐるボディ"], lTraits: ["1〜3回行動", "魔力の強風", "封じブレイク大"] },
+      { no: 16, name: "スライムナイト", family: "スライム", rank: "F", familyRecipe: "スライム系 × 悪魔系(どちらかF / 配合後+2以上)", specialRecipes: [["スライムタワー", "メソコボルト"]], fourRecipe: null, locations: [], skills: ["騎士道"], traits: ["1〜2回行動", "くじけぬ心", "ラージキラー"], lTraits: ["ピンチで会心", "爆発ブレイク大", "いきなりバイキルト"] },
+      { no: 17, name: "スライムベス", family: "スライム", rank: "F", familyRecipe: "", specialRecipes: [["スライム", "メラゴースト"]], fourRecipe: null, locations: [], skills: ["レッドソード"], traits: ["火のコツ", "ときどきピオラ", "ロケットスタート"], lTraits: ["2〜3回行動", "きょうせんし", "火ブレイク大"] },
+      { no: 18, name: "たまねぎスライム", family: "スライム", rank: "F", familyRecipe: "スライム系 × 自然系(どちらかF / 配合後+2以上)", specialRecipes: [["スライムツリー", "自然系"]], fourRecipe: null, locations: ["タイジュ地方-リョクオー平野(昼夜)"], skills: ["ナチュラル", "HPアップ1", "水ガード"], traits: ["地のコツ", "幻惑ブレイク大", "ときどきまもりの霧"], lTraits: ["1〜3回行動", "セラピー", "ひかりのはどう"] },
+      { no: 19, name: "ドラゴスライム", family: "スライム", rank: "F", familyRecipe: "スライム系 × ドラゴン系(どちらかF / 配合後+2以上)", specialRecipes: [["はねスライム", "ドラゴンキッズ"], ["スライム", "ドラゴン系"]], fourRecipe: null, locations: [], skills: ["息吹"], traits: ["みかわしアップ大", "いきなりピオラ", "ピンチで会心"], lTraits: ["1〜3回行動", "火ブレイク大", "火のコツ"] },
+      { no: 20, name: "トロピカルスライム", family: "スライム", rank: "F", familyRecipe: "", specialRecipes: [["スライムツリー", "デビルパイン"]], fourRecipe: null, locations: ["マルタ地方-トコナッツ海岸(昼夜)"], skills: ["トロピカル", "MPアップ1", "ねむりガード"], traits: ["マホキテボディ", "癒やしの力", "ねむりブレイク大"], lTraits: ["2〜3回行動", "医術士", "休みブレイク大"] },
+      { no: 21, name: "ぶちスライム", family: "スライム", rank: "F", familyRecipe: "スライム系 × 魔獣系(どちらかF / 配合後+2以上)", specialRecipes: [["スライム", "魔獣系"]], fourRecipe: null, locations: ["タイジュ地方-ネクタリア湖(昼夜)"], skills: ["イエローソード", "HPアップ1", "休みガード"], traits: ["ツッコミ", "ラブリー", "電撃ブレイク大"], lTraits: ["1〜3回行動", "ちからため", "全体攻撃"] },
+      { no: 22, name: "ボックススライム", family: "スライム", rank: "F", familyRecipe: "", specialRecipes: [["バブルスライム", "スライムベス"]], fourRecipe: null, locations: [], skills: ["アッパー"], traits: ["封じブレイク大", "ミラクル攻撃", "かいひほんのう"], lTraits: ["1〜3回行動", "ビリビリボディ", "星のおくりもの"] },
+      { no: 23, name: "マグマスライム", family: "スライム", rank: "F", familyRecipe: "", specialRecipes: [["バブルスライム", "メラゴースト"], ["バブルスライム", "ドラゴン系"]], fourRecipe: null, locations: [], skills: ["火遊び"], traits: ["火のコツ", "とうそうほんのう", "くじけぬ心"], lTraits: ["1〜3回行動", "ファイターズハイ", "火ブレイク大"] },
+      { no: 24, name: "エンゼルスライム", family: "スライム", rank: "E", familyRecipe: "", specialRecipes: [["ホイミスライム", "どんぐりベビー"], ["アクアスライム", "自然系"]], fourRecipe: null, locations: [], skills: ["キューピッド"], traits: ["セラピー", "魔力暴走率アップ大", "てんしの音色"], lTraits: ["1〜3回行動", "ふっかつの祈り", "ひかりのはどう"] },
+      { no: 25, name: "おにぎりスライム", family: "スライム", rank: "E", familyRecipe: "", specialRecipes: [["スライムタワー", "ポンポコだぬき"]], fourRecipe: null, locations: ["タイボク地方-からくり庭園(昼夜)"], skills: ["和心", "HPアップ1", "どくガード"], traits: ["れんぞく×3", "星のおくりもの", "おもてなし"], lTraits: ["1〜3回行動", "ミラクル攻撃", "マヒブレイク大"] },
+      { no: 26, name: "こんぺいとう", family: "スライム", rank: "E", familyRecipe: "", specialRecipes: [["ドラゴスライム", "おばけヒトデ"]], fourRecipe: null, locations: [], skills: ["キューピッド"], traits: ["キラキラボディ", "マジシャンズハイ", "星のおくりもの"], lTraits: ["1〜3回行動", "やいばのボディ", "超？？？キラー"] },
+      { no: 27, name: "しびれくらげ", family: "スライム", rank: "E", familyRecipe: "スライム系 × ゾンビ系(どちらかE / 配合後+6以上)", specialRecipes: [["ホイミスライム", "シーメーダ"]], fourRecipe: null, locations: ["ジュヒョウ地方-ガチゴチ氷河(昼夜)"], skills: ["スタン", "攻撃力アップ1", "マヒガード"], traits: ["マヒ攻撃", "おだてじょうず", "マヒブレイク大"], lTraits: ["1〜3回行動", "ビリビリボディ", "医術士"] },
+      { no: 28, name: "ストーンスライム", family: "スライム", rank: "E", familyRecipe: "スライム系 × ドラゴン系(どちらかE / 配合後+6以上)", specialRecipes: [["たまねぎスライム", "マドハンド"]], fourRecipe: null, locations: ["タイボク地方-シデン棚田(昼夜)"], skills: ["地の心", "守備力アップ1", "地ガード"], traits: ["ギャンブルボディ", "いきなりスカラ", "地ブレイク大"], lTraits: ["1〜3回行動", "くじけぬ心", "地のコツ"] },
+      { no: 29, name: "スピンスライム", family: "スライム", rank: "E", familyRecipe: "スライム系 × 物質系(どちらかE / 配合後+6以上)", specialRecipes: [["ボックススライム", "サボテンボール"]], fourRecipe: null, locations: ["ジュヒョウ地方-シバレル雪原(昼夜)", "ジュヒョウ地方-ゴウセツ岳(昼夜)"], skills: ["きりきり舞", "すばやさアップ1", "弱体化ガード"], traits: ["れんぞく×6", "いきなりピオラ", "しっぺがえし"], lTraits: ["1〜3回行動", "やいばのボディ", "最後のあがき"] },
+      { no: 30, name: "スライムタール", family: "スライム", rank: "E", familyRecipe: "", specialRecipes: [["バブルスライム", "マグマスライム"]], fourRecipe: null, locations: [], skills: ["火炎"], traits: ["火のコツ", "背水の陣", "地ブレイク大"], lTraits: ["1〜3回行動", "魔力暴走率アップ大", "最後のあがき"] },
+      { no: 31, name: "ダークスライム", family: "スライム", rank: "E", familyRecipe: "スライム系 × 悪魔系(どちらかE / 配合後+6以上)", specialRecipes: [["ドラゴスライム", "くらやみハーピー"]], fourRecipe: null, locations: ["魔界-愁嘆の魔巣_2階(昼夜)", "魔界-愁嘆の魔巣_3階(昼夜)", "魔界-愁嘆の魔巣_5階(昼夜)", "魔界-愁嘆の魔巣_6階(昼夜)", "魔界-愁嘆の魔巣_8階(昼夜)", "魔界-愁嘆の魔巣_12階(昼夜)"], skills: ["いたずら", "MPアップ1", "闇ガード"], traits: ["くじけぬ心", "ツッコミ", "闇ブレイク大"], lTraits: ["2回行動", "みかわしアップ超", "やみのはどう"] },
+      { no: 32, name: "トマトマーレ", family: "スライム", rank: "E", familyRecipe: "スライム系 × 自然系(どちらかE / 配合後+6以上)", specialRecipes: [["マンドラ", "もみじこぞう"]], fourRecipe: null, locations: ["タイジュ地方-ネクタリア湖(昼夜)", "タイジュ地方-豊作の神殿_1階(昼夜)", "タイジュ地方-豊作の神殿_2階(昼夜)"], skills: ["ナチュラル", "MPアップ1", "水ガード"], traits: ["ねむり攻撃", "おだてじょうず", "ねむりブレイク大"], lTraits: ["2〜3回行動", "てんしのきまぐれ", "根に持つタイプ"] },
+      { no: 34, name: "もりもりスライム", family: "スライム", rank: "E", familyRecipe: "スライム系 × 魔獣系(どちらかE)", specialRecipes: [["スライム", "デンデン竜"], ["スライム", "スライム(配合後+3必要)"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 35, name: "キングスライム", family: "スライム", rank: "D", familyRecipe: "", specialRecipes: [["もりもりスライム", "ゴールドマン"], ["もりもりスライム", "もりもりスライム"], ["Vジャンキーマ", "もりもりスライム"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 36, name: "スライムファング", family: "スライム", rank: "D", familyRecipe: "", specialRecipes: [["ジャングラー", "プリズニャン"]], fourRecipe: null, locations: ["タイジュ地方-もぎもぎ台地(昼夜)"], skills: [], traits: [], lTraits: [] },
+      { no: 37, name: "スライムブレス", family: "スライム", rank: "D", familyRecipe: "スライム系 × ドラゴン系(どちらかD)", specialRecipes: [["ドラゴスライム", "きつねび"]], fourRecipe: null, locations: ["ジュヒョウ地方-ゴウセツ岳(夜)"], skills: [], traits: [], lTraits: [] },
+      { no: 38, name: "スライムボーグ", family: "スライム", rank: "D", familyRecipe: "スライム系 × 物質系(どちらかD)", specialRecipes: [["ストーンスライム", "ガチャコッコ"]], fourRecipe: null, locations: ["魔界-愁嘆の魔巣_10階(昼夜)", "魔界-愁嘆の魔巣_11階(昼夜)", "魔界-愁嘆の魔巣_12階(昼夜)", "魔界-愁嘆の魔巣_14階(昼夜)", "魔界-愁嘆の魔巣_15階(昼夜)"], skills: [], traits: [], lTraits: [] },
+      { no: 39, name: "スラッピー", family: "スライム", rank: "D", familyRecipe: "スライム系 × 魔獣系(どちらかD)", specialRecipes: [["スライムツリー", "アルミラージ"]], fourRecipe: null, locations: ["タイボク地方-ヒガンノ竹林(昼夜/タケノコ限定)", "タイボク地方-シデン棚田(昼夜/地蔵限定)", "タイボク地方-からくり庭園(昼夜/地蔵限定)"], skills: [], traits: [], lTraits: [] },
+      { no: 40, name: "石炭つむり", family: "スライム", rank: "D", familyRecipe: "スライム系 × 自然系(どちらかD)", specialRecipes: [["スライムカルゴ", "ヒートギズモ"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 41, name: "つららスライム", family: "スライム", rank: "D", familyRecipe: "", specialRecipes: [["スライムカルゴ", "フロストギズモ"]], fourRecipe: null, locations: ["ジュヒョウ地方-ガチゴチ氷河(昼夜)"], skills: [], traits: [], lTraits: [] },
+      { no: 42, name: "ピエロスライム", family: "スライム", rank: "D", familyRecipe: "スライム系 × ゾンビ系(どちらかD)", specialRecipes: [["ダークスライム", "ひとつめピエロ"], ["ストーンスライム", "悪魔系"]], fourRecipe: null, locations: ["ジュヒョウ地方-わざわいの塔_2階(昼夜)", "ジュヒョウ地方-わざわいの塔_3階(昼夜)"], skills: [], traits: [], lTraits: [] },
+      { no: 43, name: "メタルライダー", family: "スライム", rank: "D", familyRecipe: "スライム系 × 悪魔系(どちらかD)", specialRecipes: [["スライムナイト", "メタルスライム"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 44, name: "もりもりベス", family: "スライム", rank: "D", familyRecipe: "", specialRecipes: [["スライムベス", "もりもりスライム"], ["スライムベス", "スライムベス(配合後+5必要)"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 45, name: "コロネホワイト", family: "スライム", rank: "C", familyRecipe: "", specialRecipes: [["スライムコロネ", "デビルスノー"], ["スライムコロネ", "つららスライム"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 46, name: "スライムジョーカー", family: "スライム", rank: "C", familyRecipe: "スライム系 × 物質系(どちらかC)", specialRecipes: [["ダークスライム", "ファンキーバード"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 47, name: "スライムフェアリー", family: "スライム", rank: "C", familyRecipe: "スライム系 × ドラゴン系(どちらかC)", specialRecipes: [["はねスライム", "サンダーフロッグ"], ["はねスライム", "ふくぶくろ"]], fourRecipe: null, locations: ["タイジュ地方-パインパレス_上層(昼夜)", "タイジュ地方-パインパレス_下層(昼夜)"], skills: [], traits: [], lTraits: [] },
+      { no: 48, name: "ダークキング", family: "スライム", rank: "C", familyRecipe: "スライム系 × 悪魔系(どちらかC)", specialRecipes: [["ダークスライム", "キングスライム"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 49, name: "ハイカラむすび", family: "スライム", rank: "C", familyRecipe: "", specialRecipes: [["おにぎりスライム", "ファンキーバード"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 50, name: "はぐれメタル", family: "スライム", rank: "C", familyRecipe: "", specialRecipes: [["メタルスライム", "メタルスライム"]], fourRecipe: null, locations: ["ジュヒョウ地方-ガチゴチ氷河(昼夜)", "ジュヒョウ地方-シバレル雪原(昼夜)", "ジュヒョウ地方-ゴウセツ岳(昼夜)", "タイジュ地方-ネクタリア湖(昼夜)", "タイジュ地方-もぎもぎ台地(昼夜)", "その他: ちいさなメダル25枚の景品"], skills: [], traits: [], lTraits: [] },
+      { no: 51, name: "バブルキング", family: "スライム", rank: "C", familyRecipe: "スライム系 × ゾンビ系(どちらかC)", specialRecipes: [["バブルスライム", "キングスライム"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 52, name: "ぶちキング", family: "スライム", rank: "C", familyRecipe: "", specialRecipes: [["ぶちスライム", "キングスライム"]], fourRecipe: null, locations: ["タイジュ地方-ネクタリア湖(昼夜)"], skills: [], traits: [], lTraits: [] },
+      { no: 53, name: "ぶちスライムベス", family: "スライム", rank: "C", familyRecipe: "スライム系 × 魔獣系(どちらかC)", specialRecipes: [["ぶちスライム", "もりもりベス"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 54, name: "ベホマスライム", family: "スライム", rank: "C", familyRecipe: "スライム系 × 自然系(どちらかC)", specialRecipes: [["しびれくらげ", "ユニコーン"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 55, name: "キングジョーカー", family: "スライム", rank: "B", familyRecipe: "スライム系 × ゾンビ系(どちらかB)", specialRecipes: [["ダークキング", "スライムジョーカー"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 56, name: "クリスタルスライム", family: "スライム", rank: "B", familyRecipe: "", specialRecipes: [["メタルキング", "おどるほうせき"], ["メタルキング", "パールスライム"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 57, name: "コスモキャンディ", family: "スライム", rank: "B", familyRecipe: "", specialRecipes: [["こんぺいとう", "ジェリーマン"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 58, name: "スライムジェネラル", family: "スライム", rank: "B", familyRecipe: "スライム系 × ドラゴン系(どちらかB)", specialRecipes: [["メタルライダー", "ナイトリッチ"]], fourRecipe: null, locations: ["タイジュ地方-ネクタリア湖(昼夜/強敵)"], skills: [], traits: [], lTraits: [] },
+      { no: 59, name: "スライムベホマズン", family: "スライム", rank: "B", familyRecipe: "スライム系 × 魔獣系(どちらかB)", specialRecipes: [["ベホマスライム", "キングスライム"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 60, name: "タールキング", family: "スライム", rank: "B", familyRecipe: "スライム系 × 物質系(どちらかB)", specialRecipes: [["バブルキング", "スライムタール"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 61, name: "だんごスライム", family: "スライム", rank: "B", familyRecipe: "スライム系 × 自然系(どちらかB)", specialRecipes: [["スライムタワー", "コロネホワイト"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 63, name: "メタルキング", family: "スライム", rank: "B", familyRecipe: "", specialRecipes: [["はぐれメタル", "はぐれメタル"]], fourRecipe: null, locations: ["タイジュ地方-リョクオー平野(昼夜)", "タイジュ地方-ネクタリア湖(昼夜)", "タイジュ地方-もぎもぎ台地(昼夜)", "その他: ちいさなメダル50枚の景品"], skills: [], traits: [], lTraits: [] },
+      { no: 64, name: "ゴールデンスライム", family: "スライム", rank: "A", familyRecipe: "", specialRecipes: [["メタルキング", "ゴールデンゴーレム"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 65, name: "ゴッドライダー", family: "スライム", rank: "A", familyRecipe: "", specialRecipes: [["スライムジェネラル", "てんのもんばん"], ["スライムジェネラル", "マスタースライム"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 66, name: "スライムエンペラー", family: "スライム", rank: "A", familyRecipe: "", specialRecipes: [["クリスタルスライム", "キングジョーカー"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 67, name: "マスタースライム", family: "スライム", rank: "A", familyRecipe: "", specialRecipes: [["スライムファング", "グレイトドラゴン"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 68, name: "グランスライム", family: "スライム", rank: "S", familyRecipe: "", specialRecipes: [["ゴールデンスライム", "スライムエンペラー"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+
+      // Dragon Family (Selected Special Recipes from GameWith)
+      { no: 70, name: "いばらドラゴン", family: "ドラゴン", rank: "G", familyRecipe: "", specialRecipes: [["プテラノドン", "とげぼうず"]], fourRecipe: null, locations: [], skills: ["グリーンソード"], traits: [], lTraits: [] },
+      { no: 75, name: "ピクシードラゴン", family: "ドラゴン", rank: "G", familyRecipe: "", specialRecipes: [["ドラゴンキッズ", "ホイミスライム"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 76, name: "フェアリードラゴン", family: "ドラゴン", rank: "G", familyRecipe: "", specialRecipes: [["はなまきドラゴ", "はねスライム"]], fourRecipe: null, locations: ["カレキ地方-ジメジメ湿原(昼夜)"], skills: [], traits: [], lTraits: [] },
+      { no: 78, name: "ポイズンリザード", family: "ドラゴン", rank: "G", familyRecipe: "", specialRecipes: [["コドラ", "バブルスライム"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 80, name: "ウィングスネーク", family: "ドラゴン", rank: "F", familyRecipe: "ドラゴン系 × 悪魔系(どちらかF)", specialRecipes: [["とさかへび", "グレムリン"]], fourRecipe: null, locations: ["マルタ地方-トコナッツ海岸(昼夜)"], skills: [], traits: [], lTraits: [] },
+      { no: 82, name: "クロコマーチ", family: "ドラゴン", rank: "F", familyRecipe: "", specialRecipes: [["はなまきドラゴ", "ドラムゴート"]], fourRecipe: null, locations: ["マルタ地方-トコナッツ海岸(昼)"], skills: [], traits: [], lTraits: [] },
+      { no: 83, name: "スカイドライゴン", family: "ドラゴン", rank: "F", familyRecipe: "", specialRecipes: [["ウィングスネーク", "ギズモ"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 84, name: "スマイルリザード", family: "ドラゴン", rank: "F", familyRecipe: "ドラゴン系 × スライム系(どちらかF)", specialRecipes: [["フェアリードラゴン", "スキッパー"], ["ドラゴンキッズ", "自然系"]], fourRecipe: null, locations: ["マルタ地方-トコナッツ海岸(昼夜/タル限定)", "マルタ地方-うずしお海底(昼夜/タル限定)"], skills: [], traits: [], lTraits: [] },
+      { no: 85, name: "ダッシュラン", family: "ドラゴン", rank: "F", familyRecipe: "ドラゴン系 × 魔獣系(どちらかF)", specialRecipes: [["いっかく竜", "アントベア"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 86, name: "デンデン竜", family: "ドラゴン", rank: "F", familyRecipe: "", specialRecipes: [["コドラ", "フーセンドラゴン"], ["コドラ", "物質系"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 87, name: "毒つぼドラゴン", family: "ドラゴン", rank: "F", familyRecipe: "ドラゴン系 × ゾンビ系(どちらかF)", specialRecipes: [["ポイズンリザード", "ゾンビ系"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 88, name: "フーセンドラゴン", family: "ドラゴン", rank: "F", familyRecipe: "", specialRecipes: [["ポイズンリザード", "カバシラー"], ["はなまきドラゴ", "スライム系"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 89, name: "アイスコンドル", family: "ドラゴン", rank: "E", familyRecipe: "", specialRecipes: [["プテラノドン", "スノーム"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 90, name: "ガメゴン", family: "ドラゴン", rank: "E", familyRecipe: "ドラゴン系 × 自然系(どちらかE)", specialRecipes: [["アイアンタートル", "オクトリーチ"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 91, name: "ギガントヒルズ", family: "ドラゴン", rank: "E", familyRecipe: "", specialRecipes: [["デンデン竜", "おどるほうせき"]], fourRecipe: null, locations: ["カレキ地方-カラット荒野(昼夜/強敵)"], skills: [], traits: [], lTraits: [] },
+      { no: 92, name: "ソードドラゴン", family: "ドラゴン", rank: "E", familyRecipe: "ドラゴン系 × 物質系(どちらかE)", specialRecipes: [["いっかく竜", "ひとくいサーベル"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 93, name: "デンタザウルス", family: "ドラゴン", rank: "E", familyRecipe: "ドラゴン系 × 魔獣系(どちらかE)", specialRecipes: [["アイアンタートル", "ダッシュラン"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 94, name: "ドラゴン", family: "ドラゴン", rank: "E", familyRecipe: "", specialRecipes: [["ドラゴンキッズ", "グリズリー"], ["ドラゴンキッズ", "ドラゴンキッズ(配合後+5必要)"]], fourRecipe: null, locations: ["マルタ地方-トコナッツ海岸(昼夜/強敵)"], skills: [], traits: [], lTraits: [] },
+      { no: 95, name: "ドラゴンマッド", family: "ドラゴン", rank: "E", familyRecipe: "ドラゴン系 × ゾンビ系(どちらかE)", specialRecipes: [["ギャオース", "スカルガルー"], ["クロコマーチ", "ゾンビ系"]], fourRecipe: null, locations: [], skills: [], traits: [], lTraits: [] },
+      { no: 96, name: "ベビーニュート", family: "ドラゴン", rank: "E", familyRecipe: "ドラゴン系 × スライム系(どちらかE)", specialRecipes: [["ドラゴンキッズ", "アクアスライム"]], fourRecipe: null, locations: ["ジュヒョウ地方-ゴウセツ岳(昼夜)"], skills: [], traits: [], lTraits: [] },
+      { no: 97, name: "リザードマン", family: "ドラゴン", rank: "E", familyRecipe: "ドラゴン系 × 悪魔系(どちらかE)", specialRecipes: [["スマイルリザード", "ソルジャーブル"]], fourRecipe: null, locations: ["タイボク地方-からくり庭園(昼夜)"], skills: [], traits: [], lTraits: [] },
+      { no: 98, name: "アックスドラゴン", family: "ドラゴン", rank: "D", familyRecipe: "ドラゴン系 × 魔獣系(どちらかD)", specialRecipes: [["ソードドラゴン", "ブラウニー"]], fourRecipe: null, locations: ["タイジュ地方-リョクオー平野(昼夜)"], skills: ["レッドソード", "HPアップ1", "地ガード"], traits: [], lTraits: [] },
+
+      // Sword-Skill Monsters (from GameWith sword monsters list)
+      { no: 150, name: "ズッキーニャ", family: "自然", rank: "G", familyRecipe: "自然系 × 物質系(どちらかG)", specialRecipes: [], fourRecipe: null, locations: [], skills: ["グリーンソード"], traits: [], lTraits: [] },
+      { no: 160, name: "オクトリーチ", family: "自然", rank: "F", familyRecipe: "", specialRecipes: [["プチアーノン", "おおめだま"]], fourRecipe: null, locations: ["マルタ地方-トコナッツ海岸(昼夜)", "マルタ地方-うずしお海底(昼夜)"], skills: ["ブルーソード", "HPアップ1", "封じガード"], traits: [], lTraits: [], recommendedTag: "ブルーソード最序盤" },
+      { no: 165, name: "サボテンボール", family: "自然", rank: "F", familyRecipe: "", specialRecipes: [["とげぼうず", "自然系"]], fourRecipe: null, locations: [], skills: ["グリーンソード"], traits: [], lTraits: [] },
+      { no: 168, name: "もみじこぞう", family: "自然", rank: "F", familyRecipe: "", specialRecipes: [["オニオーン", "スキッパー"]], fourRecipe: null, locations: [], skills: ["レッドソード"], traits: [], lTraits: [] },
+      { no: 171, name: "ウパソルジャー", family: "自然", rank: "E", familyRecipe: "自然系 × スライム系(どちらかE)", specialRecipes: [["オクトリーチ", "メソコボルト"]], fourRecipe: null, locations: [], skills: ["ブルーソード"], traits: [], lTraits: [] },
+      { no: 172, name: "カニおとこ", family: "自然", rank: "E", familyRecipe: "", specialRecipes: [["ぐんたいガニ", "ミイラおとこ"]], fourRecipe: null, locations: ["マルタ地方-沈没船_上層(昼夜)", "マルタ地方-沈没船_下層(昼夜)"], skills: ["レッドソード", "守備力アップ1", "休みガード"], traits: [], lTraits: [], recommendedTag: "レッドソード最序盤" },
+      { no: 176, name: "タコメット", family: "自然", rank: "E", familyRecipe: "自然系 × 物質系(どちらかE)", specialRecipes: [["プチアーノン", "スライムカルゴ"]], fourRecipe: null, locations: ["マルタ地方-沈没船_上層(昼夜)"], skills: ["ブルーソード", "すばやさアップ1", "光ガード"], traits: [], lTraits: [] },
+      { no: 179, name: "ビーンファイター", family: "自然", rank: "E", familyRecipe: "", specialRecipes: [["ズッキーニャ", "ふゆうじゅ"]], fourRecipe: null, locations: [], skills: ["グリーンソード"], traits: [], lTraits: [] },
+      { no: 231, name: "ファーラット", family: "魔獣", rank: "G", familyRecipe: "魔獣系 × 自然系(どちらかG)", specialRecipes: [], fourRecipe: null, locations: ["タイボク地方-ヒガンノ竹林(昼夜)"], skills: ["グリーンソード", "守備力アップ1", "休みガード"], traits: [], lTraits: [], recommendedTag: "グリーンソード簡単" },
+      { no: 244, name: "とらおとこ", family: "魔獣", rank: "E", familyRecipe: "", specialRecipes: [["ベビーパンサー", "ミイラおとこ"]], fourRecipe: null, locations: ["タイボク地方-ヒガンノ竹林(昼)"], skills: ["イエローソード", "守備力アップ1", "爆発ガード"], traits: [], lTraits: [], recommendedTag: "イエローソードおすすめ" },
+      { no: 306, name: "たけやりへい", family: "物質", rank: "F", familyRecipe: "", specialRecipes: [["くみひもこぞう", "ズッキーニャ"]], fourRecipe: null, locations: ["タイボク地方-ヒガンノ竹林(昼夜)", "タイボク地方-シデン棚田(昼夜)", "タイボク地方-からくり庭園(昼夜)"], skills: ["グリーンソード", "HPアップ1", "氷結ガード"], traits: [], lTraits: [], recommendedTag: "グリーンソードおすすめ" },
+      { no: 310, name: "フォンデュ", family: "物質", rank: "G", familyRecipe: "物質系 × 魔獣系(どちらかG)", specialRecipes: [], fourRecipe: null, locations: [], skills: ["イエローソード"], traits: [], lTraits: [] },
+      { no: 461, name: "おばけキャンドル", family: "ゾンビ", rank: "G", familyRecipe: "ゾンビ系 × 物質系(どちらかG)", specialRecipes: [], fourRecipe: null, locations: [], skills: ["レッドソード"], traits: [], lTraits: [] },
+      { no: 474, name: "スカルライダー", family: "ゾンビ", rank: "F", familyRecipe: "ゾンビ系 × ドラゴン系(どちらかF)", specialRecipes: [], fourRecipe: null, locations: ["タイボク地方-からくり庭園(昼夜)", "タイボク地方-からくり屋敷_1階(昼夜)", "タイボク地方-からくり屋敷_地下1階(昼夜)"], skills: ["ブルーソード", "すばやさアップ1", "地ガード"], traits: [], lTraits: [] },
+      { no: 489, name: "ぼうれい剣士", family: "ゾンビ", rank: "D", familyRecipe: "", specialRecipes: [["シャドー", "ソードドラゴン"], ["ひとくいサーベル", "ゾンビ系"]], fourRecipe: null, locations: ["魔界-愁嘆の魔巣_2階(昼夜)", "魔界-愁嘆の魔巣_3階(昼夜)", "魔界-愁嘆の魔巣_5階(昼夜)", "魔界-愁嘆の魔巣_6階(昼夜)", "魔界-愁嘆の魔巣_12階(昼夜)"], skills: ["ブルーソード", "攻撃力アップ1", "風ガード"], traits: [], lTraits: [] },
+
+      // ALL 22 Four-Monster Breeding (4体配合) from GameWith
+      { no: 142, name: "しんりゅう", family: "ドラゴン", rank: "X", familyRecipe: "", specialRecipes: [], fourRecipe: ["竜神王", "グレイナル", "ほうおう", "スノードラゴン"], locations: ["その他: ※Dクラス闘技場クリア後から配合可能"], skills: ["しんりゅう"], traits: ["ふっかつの祈り", "電撃ブレイク大", "秘めたるチカラ"], lTraits: ["2〜3回行動", "聖なる護り", "いてつくはどう"] },
+      { no: 143, name: "竜神王", family: "ドラゴン", rank: "X", familyRecipe: "", specialRecipes: [], fourRecipe: ["竜王", "はくりゅうおう", "暗黒神ラプソーン", "神さま"], locations: ["その他: ※Dクラス闘技場クリア後から配合可能"], skills: ["竜神王"], traits: ["会心率アップ超", "火ブレイク大", "プレッシャー"], lTraits: ["2回行動", "光ブレイク大", "ひかりのはどう"] },
+      { no: 221, name: "にじくじゃく", family: "自然", rank: "S", familyRecipe: "", specialRecipes: [], fourRecipe: ["ひくいどり", "ホークブリザード", "ロックちょう", "ほうおう"], locations: [], skills: ["ゴッドブレス"], traits: ["ひかりのはどう", "火ブレイク大", "氷結ブレイク大"], lTraits: ["2回行動", "てんしのきまぐれ", "ふっかつの祈り"] },
+      { no: 302, name: "ももいろキング", family: "魔獣", rank: "S", familyRecipe: "", specialRecipes: [], fourRecipe: ["ビッグももんじゃ", "くろももじゃ", "だんごスライム", "スラッピー"], locations: [], skills: ["神芸"], traits: ["回復のコツ", "セラピー", "ピンチで魔力暴走"], lTraits: ["1〜3回行動", "ふっかつの祈り", "全体攻撃"] },
+      { no: 363, name: "ゴールデンゴーレム", family: "物質", rank: "B", familyRecipe: "", specialRecipes: [], fourRecipe: ["ようがんまじん", "ひょうがまじん", "ゴーレム", "シーゴーレム"], locations: [], skills: ["王道"], traits: ["メタルキラー", "いきなりスカラ", "風ブレイク大"], lTraits: ["2回行動", "会心完全ガード", "全ガードブレイク"] },
+      { no: 371, name: "サージタウス", family: "物質", rank: "A", familyRecipe: "", specialRecipes: [], fourRecipe: ["Sキラーマシン", "キラーマシン2", "ドラゴンマシン", "セルゲイナス"], locations: [], skills: ["サージタウス"], traits: ["れんぞく×6", "ロケットスタート", "いきなりピオラ"], lTraits: ["2〜3回行動", "しっぺがえし", "全ガードブレイク"] },
+      { no: 375, name: "ゆきのじょおう", family: "物質", rank: "A", familyRecipe: "", specialRecipes: [], fourRecipe: ["ブリザードマン", "ほのおのせんし", "ニセたいこう", "ザイル"], locations: [], skills: ["つめたいまなざし"], traits: ["1〜2回行動", "氷結ブレイク大", "いやがらせ"], lTraits: ["スヤスヤボディ", "ちからため", "魔力暴走率アップ超"] },
+      { no: 539, name: "グルゴーマ", family: "???", rank: "A", familyRecipe: "", specialRecipes: [], fourRecipe: ["枯れころがし", "むくろむしゃ", "ごわごわコットン", "バエジェンヌ"], locations: [], skills: ["グルゴーマ"], traits: ["幻惑ブレイク大", "いやがらせ", "弱体化ブレイク大"], lTraits: ["2回行動", "おだてじょうず", "パワードレイン"] },
+      { no: 540, name: "ドメディ", family: "???", rank: "A", familyRecipe: "", specialRecipes: [], fourRecipe: ["カカロン", "クシャラミ", "バルバルー", "ほうらい大王"], locations: [], skills: ["てんのめぐみ"], traits: ["爆発ブレイク大", "ときどきスカラ", "魔力暴走率アップ大"], lTraits: ["2回行動", "医術士", "聖なる癒やし"] },
+      { no: 545, name: "オルゴ・デミーラ", family: "???", rank: "S", familyRecipe: "", specialRecipes: [], fourRecipe: ["タイムマスター", "デスマシーン", "グラコス", "ほうらい大王"], locations: [], skills: ["オルゴ・デミーラ"], traits: ["いてつくはどう", "魔力暴走率アップ大", "爆発ブレイク大"], lTraits: ["2回行動", "火ブレイク大", "電撃ブレイク大"] },
+      { no: 547, name: "ゲマ", family: "???", rank: "S", familyRecipe: "", specialRecipes: [], fourRecipe: ["ゴンズ", "ジャミ", "おやぶんゴースト", "ゆきのじょおう"], locations: [], skills: ["ゲマ"], traits: ["火のコツ", "いきなりインテ", "火ブレイク大"], lTraits: ["2回行動", "いやがらせ", "いきなりマホカンタ"] },
+      { no: 552, name: "聖鳥テペル", family: "???", rank: "S", familyRecipe: "", specialRecipes: [], fourRecipe: ["聖鳥エルロ", "わたぼう", "ワルぼう", "ぴぴぼう"], locations: [], skills: ["聖鳥テペル"], traits: ["聖なる護り", "ひかりのはどう", "おだてじょうず"], lTraits: ["2〜3回行動", "最後の息吹", "みかわしアップ超"] },
+      { no: 553, name: "大魔王ウルノーガ", family: "???", rank: "S", familyRecipe: "", specialRecipes: [], fourRecipe: ["魔軍司令ホメロス", "覇海軍王ジャコラ", "鉄鬼軍王キラゴルド", "妖魔軍王ブギー"], locations: [], skills: ["大魔王ウルノーガ"], traits: ["れんぞく×2", "いてつくはどう", "会心率アップ大"], lTraits: ["2回行動", "いきなりバイキルト", "全ガードブレイク"] },
+      { no: 554, name: "堕天使エルギオス", family: "???", rank: "S", familyRecipe: "", specialRecipes: [], fourRecipe: ["闇竜バルボロス", "ギュメイ将軍", "ゴレオン将軍", "ゲルニック将軍"], locations: [], skills: ["堕天使エルギオス"], traits: ["1〜2回行動", "弱体化ブレイク大", "やみのはどう"], lTraits: ["てんしのきまぐれ", "根に持つタイプ", "全ガードブレイク"] },
+      { no: 556, name: "デスピサロ", family: "???", rank: "S", familyRecipe: "", specialRecipes: [], fourRecipe: ["エビルプリースト", "ギガデーモン", "アンドレアル", "ヘルバトラー"], locations: [], skills: ["デスピサロ"], traits: ["プレッシャー", "ラストスタンド", "いきなりマホカンタ"], lTraits: ["1〜3回行動", "秘めたるチカラ", "全ガードブレイク"] },
+      { no: 558, name: "ハーゴン", family: "???", rank: "S", familyRecipe: "", specialRecipes: [], fourRecipe: ["アトラス", "バズズ", "ベリアル", "ミリエラ"], locations: [], skills: ["ハーゴン"], traits: ["幻惑ブレイク大", "電撃ブレイク大", "封じブレイク大"], lTraits: ["2回行動", "弱体化ブレイク大", "ときどきインテ"] },
+      { no: 564, name: "ランディオル大帝", family: "???", rank: "S", familyRecipe: "", specialRecipes: [], fourRecipe: ["エビルプリースト", "じげんりゅう", "キングレオ", "守護者ラズバーン"], locations: [], skills: ["ランディオル大帝"], traits: ["やみのはどう", "プレッシャー", "闇ブレイク大"], lTraits: ["2回行動", "全ガードブレイク", "いてつくはどう"] },
+      { no: 567, name: "エスターク", family: "???", rank: "X", familyRecipe: "", specialRecipes: [], fourRecipe: ["デスピサロ", "ランディオル大帝", "ミルドラース", "ブオーン"], locations: ["その他: ※Dクラス闘技場クリア後から配合可能"], skills: ["エスターク"], traits: ["全ガードブレイク", "ねがえり", "いてつくはどう"], lTraits: ["2〜3回行動", "会心率アップ超", "秘めたるチカラ"] },
+      { no: 569, name: "邪神ニズゼルファ", family: "???", rank: "X", familyRecipe: "", specialRecipes: [], fourRecipe: ["大魔王ウルノーガ", "邪神の子", "冥獣王ネルゲル", "ケイローン"], locations: ["その他: ※Dクラス闘技場クリア後から配合可能"], skills: ["邪神ニズゼルファ"], traits: ["会心完全ガード", "闇ブレイク大", "やみのはどう"], lTraits: ["2〜3回行動", "ギャンブルボディ", "全ガードブレイク"] },
+      { no: 570, name: "真邪黒鳥テペル", family: "???", rank: "X", familyRecipe: "", specialRecipes: [], fourRecipe: ["邪黒鳥テペル", "ゾーマ", "エスターク", "ダークドレアム"], locations: ["その他: ※Dクラス闘技場クリア後から配合可能"], skills: ["真邪黒鳥テペル"], traits: ["死の瘴気", "どくブレイク大", "即死ブレイク大"], lTraits: ["2〜3回行動", "心眼", "全ガードブレイク"] },
+      { no: 571, name: "ゾーマ", family: "???", rank: "X", familyRecipe: "", specialRecipes: [], fourRecipe: ["邪神ニズゼルファ", "シドー", "キングヒドラ", "バラモスゾンビ"], locations: ["その他: ※Dクラス闘技場クリア後から配合可能"], skills: ["ゾーマ"], traits: ["いてつくはどう", "氷結ブレイク大", "闇ブレイク大"], lTraits: ["2回行動", "秘めたるチカラ", "氷結のコツ"] },
+      { no: 572, name: "ダークドレアム", family: "???", rank: "X", familyRecipe: "", specialRecipes: [], fourRecipe: ["デスタムーア", "竜神王", "邪竜軍王ガリンガ", "デスピサロ"], locations: ["その他: ※Dクラス闘技場クリア後から配合可能"], skills: ["ダークドレアム"], traits: ["1〜2回行動", "バトルマニア", "いてつくはどう"], lTraits: ["光ブレイク大", "秘めたるチカラ", "心眼"] }
+    ];
+
+    // Fix typo in monster #83 name to exact GameWith name
+    const m83 = BASE_MONSTERS.find(m => m.no === 83);
+    if (m83) m83.name = "スカイドラゴン";
+
+    const SKILL_RECIPES = [
+      // Base Sword Skills (4)
+      { name: "レッドソード", category: "ソード", reqMode: "base", reqSkills: [], maxSp: 120, skillsLearned: ["かえん斬り(3)", "メラ(10)", "ドラゴン斬り(20)", "攻撃力+4(30)", "キアリー(50)", "メラミ(70)", "火炎の息(85)", "攻撃力+8(100)", "灼熱斬(120)"], method: "カニおとこ（マルタ地方-沈没船）、アックスドラゴン（タイジュ地方-リョクオー平野）等のスカウト、通信ショップ、バニーガール報酬",証: "", catchHint: [{ name: "カニおとこ", location: "マルタ地方-沈没船_上層/下層(昼夜)", best: true }, { name: "アックスドラゴン", location: "タイジュ地方-リョクオー平野(昼夜)", best: false }, { name: "スライムベス", location: "特殊配合: スライム×メラゴースト", best: false }, { name: "おばけキャンドル", location: "系統配合: ゾンビ系×物質系(G)", best: false }] },
+      { name: "ブルーソード", category: "ソード", reqMode: "base", reqSkills: [], maxSp: 120, skillsLearned: ["ひょうけつ斬り(3)", "ザバ(10)", "スライムたたき(20)", "かしこさ+8(30)", "ザメハ(50)", "ザバラ(70)", "こおりの息(85)", "かしこさ+16(100)", "海波斬(120)"], method: "オクトリーチ（マルタ地方-トコナッツ海岸）、スカルライダー（タイボク地方）等のスカウト、通信ショップ、バニーガール報酬", 証: "", catchHint: [{ name: "オクトリーチ", location: "マルタ地方-トコナッツ海岸/うずしお海底(昼夜)", best: true }, { name: "タコメット", location: "マルタ地方-沈没船_上層(昼夜)", best: false }, { name: "スカルライダー", location: "タイボク地方-からくり庭園/屋敷(昼夜)", best: false }, { name: "ぼうれい剣士", location: "魔界-愁嘆の魔巣(昼夜)", best: false }] },
+      { name: "イエローソード", category: "ソード", reqMode: "base", reqSkills: [], maxSp: 120, skillsLearned: ["いなずま斬り(3)", "ジバリア(10)", "けもの斬り(20)", "守備力+8(30)", "キアラル(50)", "いわなげ(70)", "ジバリカ(85)", "守備力+16(100)", "閃光斬(120)"], method: "とらおとこ（タイボク地方-ヒガンノ竹林・昼）、ぶちスライム（タイジュ地方-ネクタリア湖）等のスカウト", 証: "", catchHint: [{ name: "とらおとこ", location: "タイボク地方-ヒガンノ竹林(昼)", best: true }, { name: "ぶちスライム", location: "タイジュ地方-ネクタリア湖(昼夜)", best: false }, { name: "フォンデュ", location: "系統配合: 物質系×魔獣系(G)", best: false }] },
+      { name: "グリーンソード", category: "ソード", reqMode: "base", reqSkills: [], maxSp: 120, skillsLearned: ["しんくう斬り(3)", "バギ(10)", "しぜん斬り(20)", "すばやさ+8(30)", "キアリク(50)", "かまいたち(70)", "バギマ(85)", "すばやさ+16(100)", "空裂斬(120)"], method: "ファーラット・たけやりへい（タイボク地方-ヒガンノ竹林）等のスカウト", 証: "", catchHint: [{ name: "たけやりへい", location: "タイボク地方-ヒガンノ竹林/シデン棚田/からくり庭園(昼夜)", best: true }, { name: "ファーラット", location: "タイボク地方-ヒガンノ竹林(昼夜)", best: true }, { name: "ズッキーニャ", location: "系統配合: 自然系×物質系(G)", best: false }] },
+
+      // Combination Skills (12)
+      { name: "氷炎の剣技", category: "組み合わせ", reqMode: "all", reqSkills: ["レッドソード", "ブルーソード"], maxSp: 200, skillsLearned: ["ひょうけつ斬り(10)", "さみだれ斬り(20)", "かえん斬り(30)", "けもの斬り(50)", "ゾンビ斬り(70)", "灼熱斬(100)", "フリーズブレード(150)", "ミラクルソード(200)"], method: "「レッドソード」「ブルーソード」のSPを配合時に合計最大にして引き継ぎ時に選択（オンライン共闘難易度2以上・イベント卵でも入手可）", 証: "" },
+      { name: "風炎の剣技", category: "組み合わせ", reqMode: "all", reqSkills: ["レッドソード", "グリーンソード"], maxSp: 200, skillsLearned: ["かえん斬り(10)", "しっぷうづき(20)", "しんくう斬り(30)", "ドラゴン斬り(50)", "あくま斬り(70)", "空裂斬(100)", "灼熱斬(150)", "ばくれつけん(200)"], method: "「レッドソード」「グリーンソード」のSPを配合時に合計最大にして引き継ぎ時に選択", 証: "" },
+      { name: "爆氷の剣技", category: "組み合わせ", reqMode: "all", reqSkills: ["イエローソード", "ブルーソード"], maxSp: 200, skillsLearned: ["ひょうけつ斬り(10)", "しっぷうづき(20)", "いなずま斬り(30)", "メタル斬り(50)", "だいせつだん(70)", "大地斬(100)", "フリーズブレード(150)", "ばくれつけん(200)"], method: "「イエローソード」「ブルーソード」のSPを配合時に合計最大にして引き継ぎ時に選択", 証: "" },
+      { name: "風雷の剣技", category: "組み合わせ", reqMode: "all", reqSkills: ["イエローソード", "グリーンソード"], maxSp: 200, skillsLearned: ["しんくう斬り(10)", "さみだれ斬り(20)", "いなずま斬り(30)", "しっぷうづき(50)", "スライムたたき(70)", "空裂斬(100)", "ミラクルソード(150)", "ギガブレイク(200)"], method: "「イエローソード」「グリーンソード」のSPを配合時に合計最大にして引き継ぎ時に選択", 証: "" },
+      { name: "混沌術士", category: "組み合わせ", reqMode: "all", reqSkills: ["かけだし術士", "ダークファイター"], maxSp: 200, skillsLearned: ["ドルクマ(10)", "バギマ(20)", "バイキルト(30)", "キラキラポーン(50)", "流星(70)", "ベホマラー(100)", "イオナズン(150)", "メイルストロム(200)"], method: "「かけだし術士」「ダークファイター」のSPを配合時に合計最大にして引き継ぎ時に選択", 証: "" },
+      { name: "黒騎士", category: "組み合わせ", reqMode: "all", reqSkills: ["ダークファイター", "竜の片鱗"], maxSp: 200, skillsLearned: ["しっぷうづき(10)", "ドルクマ(20)", "かぶとわり(30)", "スクルト(50)", "氷結らんげき(70)", "暗黒斬(100)", "ドルモーア(150)", "フリーズブレード(200)"], method: "「ダークファイター」「竜の片鱗」のSPを配合時に合計最大にして引き継ぎ時に選択", 証: "" },
+      { name: "のぼり竜", category: "組み合わせ", reqMode: "all", reqSkills: ["竜の片鱗", "風の舞"], maxSp: 200, skillsLearned: ["火炎の息(10)", "メラミ(20)", "バーハ(30)", "しんくうは(50)", "いなずま(70)", "めいそう(100)", "かがやく息(150)", "火炎竜(200)"], method: "「竜の片鱗」「風の舞」のSPを配合時に合計最大にして引き継ぎ時に選択", 証: "" },
+      { name: "光の踊り子", category: "組み合わせ", reqMode: "all", reqSkills: ["かけだし術士", "風の舞"], maxSp: 200, skillsLearned: ["マダンチョ(10)", "みかわしきゃく(20)", "さそう踊り(30)", "ベホマラー(50)", "流星(70)", "炎のダンス(100)", "ハッスルダンス(150)", "百花繚乱(200)"], method: "「かけだし術士」「風の舞」のSPを配合時に合計最大にして引き継ぎ時に選択", 証: "" },
+      { name: "覚醒術士", category: "組み合わせ", reqMode: "all", reqSkills: ["混沌術士", "黒騎士"], maxSp: 200, skillsLearned: ["メイルストロム(10)", "シビリーニョ(20)", "ミラクルバリア(30)", "かしこさ+32(50)", "ベホマズン(70)", "イオグランデ(85)", "マダンテ(100)", "爆発ガード大(120)", "メドローア(150)", "大賢者(200)"], method: "「混沌術士」「黒騎士」のSPを配合時に合計最大にして引き継ぎ時に選択", 証: "" },
+      { name: "剣聖", category: "組み合わせ", reqMode: "all", reqSkills: ["黒騎士", "光の踊り子"], maxSp: 200, skillsLearned: ["ミラクルソード(10)", "閃光斬(20)", "ベホマラー(30)", "攻撃力+16(50)", "居合一閃(70)", "リザオラル(85)", "ギガブレイク(100)", "光ガード大(120)", "グランドネビュラ(150)", "大剣豪(200)"], method: "「黒騎士」「光の踊り子」のSPを配合時に合計最大にして引き継ぎ時に選択", 証: "" },
+      { name: "覇竜", category: "組み合わせ", reqMode: "all", reqSkills: ["混沌術士", "のぼり竜"], maxSp: 200, skillsLearned: ["ひかりの息(10)", "しゃくねつ(20)", "ぎゃくふう(30)", "守備力+32(50)", "火炎竜(70)", "おぞましいおたけび(85)", "絶対零度(100)", "火ガード大(120)", "メテオブレス(150)", "神の息吹(200)"], method: "「混沌術士」「のぼり竜」のSPを配合時に合計最大にして引き継ぎ時に選択", 証: "" },
+      { name: "天舞", category: "組み合わせ", reqMode: "all", reqSkills: ["のぼり竜", "光の踊り子"], maxSp: 200, skillsLearned: ["バギクロス(10)", "いなずまダンス(20)", "さそう踊り(30)", "すばやさ+16(50)", "トルネード(70)", "ハッスルダンス(85)", "百花繚乱(100)", "風ガード大(120)", "風雷演舞(150)", "神の踊り手(200)"], method: "「のぼり竜」「光の踊り子」のSPを配合時に合計最大にして引き継ぎ時に選択", 証: "" },
+
+      // SP Skills (12)
+      { name: "聖なる吹雪SP", category: "SP", reqMode: "any2", reqSkills: ["水の極意", "風の極意", "電撃の極意", "氷結の極意", "光の極意"], maxSp: 200, skillsLearned: ["バギクロス(10)", "ギガデイン(20)", "マヒャド(30)", "閃光斬(50)", "フリーズブレード(70)", "ザバトローム(85)", "バギムーチョ(100)", "ジゴデイン(120)", "マヒャデドス(150)", "ギラグレイド(200)"], method: "候補のうちいずれか2種を合計最大にして配合時に選択", 証: "イブールのドロップ「聖なる吹雪の証」" },
+      { name: "闇の爆炎SP", category: "SP", reqMode: "any2", reqSkills: ["地の極意", "火の極意", "闇の極意", "爆発の極意"], maxSp: 200, skillsLearned: ["メラゾーマ(10)", "ドルモーア(20)", "イオナズン(30)", "灼熱斬(50)", "大地斬(70)", "暗黒斬(85)", "ジバルンバ(100)", "メラガイアー(120)", "ドルマドン(150)", "イオグランデ(200)"], method: "候補のうちいずれか2種を合計最大にして配合時に選択", 証: "ゲマのドロップ「闇の爆炎の証」" },
+      { name: "グランスペルSP", category: "SP", reqMode: "all", reqSkills: ["闇の爆炎SP", "聖なる吹雪SP"], maxSp: 200, skillsLearned: ["メラガイアー(10)", "ジゴデイン(20)", "ドルマドン(30)", "バギムーチョ(50)", "マヒャデドス(70)", "イオグランデ(100)", "ギラグレイド(120)", "ザバトローム(150)", "ジバルンバ(200)"], method: "「闇の爆炎SP」「聖なる吹雪SP」を合計最大にして配合時に選択", 証: "エスタークのドロップ「グランスペルの証」" },
+      { name: "けんごうSP", category: "SP", reqMode: "any2", reqSkills: ["氷炎の剣技", "風炎の剣技", "爆氷の剣技", "風雷の剣技"], maxSp: 200, skillsLearned: ["灼熱斬(10)", "海波斬(20)", "キングダムソード(30)", "空裂斬(50)", "大地斬(70)", "フリーズブレード(85)", "閃光斬(100)", "暗黒斬(120)", "ギガクロスブレイク(150)", "ダークブレイク(200)"], method: "剣技4種のうちいずれか2種を合計最大にして配合時に選択", 証: "ゴンズのドロップ「けんごうの証」" },
+      { name: "稲妻ガードSP", category: "SP", reqMode: "all", reqSkills: ["電撃ガード", "光ガード"], maxSp: 200, skillsLearned: ["最大HP+8(10)", "最大MP+16(20)", "最大HP+20(30)", "最大MP+40(50)", "最大HP+36(70)", "最大MP+72(85)", "封じガード大(100)", "マヒガード大(120)", "電撃ガード大(150)", "光ガード大(200)"], method: "「電撃ガード」「光ガード」を合計最大にして配合時に選択", 証: "エスタークのドロップ「稲妻ガードの証」" },
+      { name: "グランドブレスSP", category: "SP", reqMode: "any2", reqSkills: ["獄炎", "氷獄", "ブレスマスター"], maxSp: 200, skillsLearned: ["あまい息(10)", "おたけび(20)", "どくの息(30)", "ひかりの息(50)", "やみの息(70)", "息をすいこむ(85)", "やけつく息(100)", "サンドブレス(120)", "煉獄火炎(150)", "絶対零度(200)"], method: "「獄炎」「氷獄」「ブレスマスター」のうちいずれか2種を合計最大にして配合時に選択", 証: "ミルドラースのドロップ「グランドブレスの証」" },
+      { name: "衝撃ガードSP", category: "SP", reqMode: "all", reqSkills: ["地ガード", "爆発ガード"], maxSp: 200, skillsLearned: ["最大HP+8(10)", "最大MP+16(20)", "最大HP+20(30)", "最大MP+40(50)", "最大HP+36(70)", "最大MP+72(85)", "幻惑ガード大(100)", "どくガード大(120)", "地ガード大(150)", "爆発ガード大(200)"], method: "「地ガード」「爆発ガード」を合計最大にして配合時に選択", 証: "ジャミのドロップ「衝撃ガードの証」" },
+      { name: "白黒ガードSP", category: "SP", reqMode: "all", reqSkills: ["光ガード", "闇ガード"], maxSp: 200, skillsLearned: ["最大HP+8(10)", "最大MP+16(20)", "最大HP+20(30)", "最大MP+40(50)", "最大HP+36(70)", "最大MP+72(85)", "MP吸収ガード大(100)", "即死ガード大(120)", "光ガード大(150)", "闇ガード大(200)"], method: "「光ガード」「闇ガード」を合計最大にして配合時に選択", 証: "イブールのドロップ「白黒ガードの証」" },
+      { name: "爆風ガードSP", category: "SP", reqMode: "all", reqSkills: ["爆発ガード", "風ガード"], maxSp: 200, skillsLearned: ["最大HP+8(10)", "最大MP+16(20)", "最大HP+20(30)", "最大MP+40(50)", "最大HP+36(70)", "最大MP+72(85)", "休みガード大(100)", "こんらんガード大(120)", "爆発ガード大(150)", "風ガード大(200)"], method: "「爆発ガード」「風ガード」を合計最大にして配合時に選択", 証: "ゴンズのドロップ「爆風ガードの証」" },
+      { name: "溶岩ガードSP", category: "SP", reqMode: "all", reqSkills: ["火ガード", "地ガード"], maxSp: 200, skillsLearned: ["最大HP+8(10)", "最大MP+16(20)", "最大HP+20(30)", "最大MP+40(50)", "最大HP+36(70)", "最大MP+72(85)", "弱体化ガード大(100)", "幻惑ガード大(120)", "火ガード大(150)", "地ガード大(200)"], method: "「火ガード」「地ガード」を合計最大にして配合時に選択", 証: "ミルドラースのドロップ「溶岩ガードの証」" },
+      { name: "流氷ガードSP", category: "SP", reqMode: "all", reqSkills: ["氷結ガード", "水ガード"], maxSp: 200, skillsLearned: ["最大HP+8(10)", "最大MP+16(20)", "最大HP+20(30)", "最大MP+40(50)", "最大HP+36(70)", "最大MP+72(85)", "弱体化ガード大(100)", "封じガード大(120)", "氷結ガード大(150)", "水ガード大(200)"], method: "「氷結ガード」「水ガード」を合計最大にして配合時に選択", 証: "ゲマのドロップ「流氷ガードの証」" },
+      { name: "超回復SP", category: "SP", reqMode: "all", reqSkills: ["全体回復", "HP回復または異常回復"], maxSp: 200, skillsLearned: ["ベホイム(10)", "みかわしきゃく(20)", "ハッスルダンス(30)", "ベホマラー(50)", "ミラクルバリア(70)", "メガザルダンス(100)", "ザオリク(150)", "ベホマズン(200)"], method: "「全体回復」と、「HP回復」か「異常回復」を合計最大にして配合時に選択", 証: "ジャミのドロップ「超回復の証」" }
+    ];
+
+    // =========================================================================
+    // Constants & Helpers
+    // =========================================================================
+    const STORAGE_KEY = "dqm4_breeding_manager_v1";
+    const RANK_ORDER = { G: 1, F: 2, E: 3, D: 4, C: 5, B: 6, A: 7, S: 8, X: 9 };
+    const FAMILY_COLORS = {
+      "スライム": "#0ea5e9",
+      "ドラゴン": "#ef4444",
+      "自然": "#22c55e",
+      "魔獣": "#f59e0b",
+      "物質": "#64748b",
+      "悪魔": "#a855f7",
+      "ゾンビ": "#475569",
+      "???": "#eab308"
+    };
+
+    const defaultState = {
+      owned: {},      // { monsterName: true }
+      goals: {},      // { monsterName: true }
+      notes: {},      // { monsterName: "text" }
+      customMonsters: [],
+      columns: { family: true, ease: true, breed: true, skills: true, traits: false, usedIn: true }
+    };
+
+    let state = loadState();
+    let activeTab = "dex";
+    let typeFilter = "all";
+    let statusFilter = "all";
+    let skillCategory = "all";
+    let selectedSkillName = "けんごうSP";
+    let storyStage = 7; // 1:カレキ, 2:マルタ, 3:タイボク, 4:ジュヒョウ, 5:タイジュ, 6:魔界, 7:すべて
+
+    const STORY_STAGE_NAMES = {
+      1: "1. カレキ地方",
+      2: "2. マルタ地方",
+      3: "3. タイボク地方",
+      4: "4. ジュヒョウ地方",
+      5: "5. タイジュ地方",
+      6: "6. 魔界",
+      7: "クリア後・すべて"
+    };
+    const STORY_STAGE_SHORT = {
+      1: "カレキ",
+      2: "マルタ",
+      3: "タイボク",
+      4: "ジュヒョウ",
+      5: "タイジュ",
+      6: "魔界",
+      7: "クリア後"
+    };
+
+    function getLocationStage(loc) {
+      if (!loc) return 99;
+      if (loc.includes("カレキ地方")) return 1;
+      if (loc.includes("マルタ地方")) return 2;
+      if (loc.includes("タイボク地方")) return 3;
+      if (loc.includes("ジュヒョウ地方")) return 4;
+      if (loc.includes("タイジュ地方")) return 5;
+      if (loc.includes("魔界")) return 6;
+      return 7;
+    }
+
+    function getScoutStage(m) {
+      const stages = (m.locations || []).filter(l => !l.startsWith("その他:")).map(getLocationStage);
+      return stages.length ? Math.min(...stages) : 99;
+    }
+
+    function isFamilyWildcard(token) {
+      return /(スライム|ドラゴン|自然|魔獣|物質|悪魔|ゾンビ)系$/.test(token);
+    }
+
+    function getReachabilityInfo(m, includeFamily = true, memo = {}, visiting = new Set()) {
+      if (memo[m.name]) return memo[m.name];
+      if (visiting.has(m.name)) return { stage: 99, method: "不明" };
+      visiting.add(m.name);
+
+      let bestStage = getScoutStage(m);
+      let bestMethod = bestStage < 99 ? "スカウト" : "不明";
+
+      // Check special recipes
+      for (const pair of (m.specialRecipes || [])) {
+        let pairMax = 0;
+        let ok = true;
+        for (const raw of pair) {
+          const clean = raw.replace(/\(.*\)/g, "").trim();
+          if (isFamilyWildcard(clean)) {
+            pairMax = Math.max(pairMax, 1);
+            continue;
+          }
+          const mat = getMonsterByName(clean);
+          if (!mat) { ok = false; break; }
+          const info = getReachabilityInfo(mat, includeFamily, memo, visiting);
+          if (info.stage >= 99) { ok = false; break; }
+          pairMax = Math.max(pairMax, info.stage);
+        }
+        if (ok && pairMax < bestStage) {
+          bestStage = pairMax;
+          bestMethod = "特殊配合";
+        }
+      }
+
+      // Check 4-monster recipes
+      if (m.fourRecipe && m.fourRecipe.length === 4) {
+        let fourMax = 0;
+        let ok = true;
+        for (const gp of m.fourRecipe) {
+          const mat = getMonsterByName(gp);
+          if (!mat) { ok = false; break; }
+          const info = getReachabilityInfo(mat, includeFamily, memo, visiting);
+          if (info.stage >= 99) { ok = false; break; }
+          fourMax = Math.max(fourMax, info.stage);
+        }
+        if (ok && fourMax < bestStage) {
+          bestStage = fourMax;
+          bestMethod = "4体配合";
+        }
+      }
+
+      // Family recipe heuristic for low ranks when enabled
+      if (includeFamily && m.familyRecipe) {
+        const r = RANK_ORDER[m.rank] || 9;
+        const estStage = r <= 1 ? 1 : r === 2 ? 2 : r === 3 ? 3 : r === 4 ? 4 : r === 5 ? 5 : 6;
+        if (estStage < bestStage) {
+          bestStage = estStage;
+          bestMethod = "系統配合(目安)";
+        }
+      }
+
+      visiting.delete(m.name);
+      const res = { stage: bestStage, method: bestMethod };
+      memo[m.name] = res;
+      return res;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          owned: parsed.owned || {},
+          goals: parsed.goals || {},
+          notes: parsed.notes || {},
+          customMonsters: Array.isArray(parsed.customMonsters) ? parsed.customMonsters : [],
+          columns: { ...defaultState.columns, ...(parsed.columns || {}) }
+        };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage errors inside restricted contexts
+      }
+    }
+
+    function getAllMonsters() {
+      return [...BASE_MONSTERS, ...state.customMonsters];
+    }
+
+    function getMonsterByName(name) {
+      return getAllMonsters().find(m => m.name === name) || null;
+    }
+
+    function hasFieldScout(m) {
+      return m.locations.some(loc => !loc.startsWith("その他:"));
+    }
+
+    function isEasyRecommended(m) {
+      const r = RANK_ORDER[m.rank] || 9;
+      if (m.recommendedTag) return true;
+      return hasFieldScout(m) && r <= 4 && !m.locations.every(l => l.includes("強敵") || l.includes("魔界"));
+    }
+
+    function getEaseScore(m) {
+      // Lower is easier
+      const r = RANK_ORDER[m.rank] || 9;
+      let score = r * 10;
+      if (hasFieldScout(m)) {
+        const onlyStrong = m.locations.every(l => l.includes("強敵"));
+        const onlyMakai = m.locations.every(l => l.includes("魔界"));
+        score -= onlyStrong ? 15 : onlyMakai ? 20 : 40;
+      } else if (m.specialRecipes && m.specialRecipes.length > 0) {
+        score += 15;
+      } else if (m.fourRecipe) {
+        score += 50;
+      } else {
+        score += 5;
+      }
+      if (m.recommendedTag) score -= 25;
+      return score;
+    }
+
+    function getEaseBadge(m) {
+      const score = getEaseScore(m);
+      if (isEasyRecommended(m)) {
+        return { label: m.recommendedTag ? `★ ${m.recommendedTag}` : "★ 簡単おすすめ", cls: "bg-emerald-100 text-emerald-800 border-emerald-200", stars: "★★★" };
+      }
+      if (hasFieldScout(m) && score <= 45) {
+        return { label: "スカウト可", cls: "bg-sky-50 text-sky-700 border-sky-200", stars: "★★" };
+      }
+      if (m.fourRecipe) {
+        return { label: "4体配合(高難度)", cls: "bg-amber-50 text-amber-800 border-amber-200", stars: "★" };
+      }
+      return { label: "配合・入手", cls: "bg-slate-100 text-slate-600 border-slate-200", stars: "★★" };
+    }
+
+    function buildReverseMap() {
+      const map = {};
+      const add = (matName, entry) => {
+        if (!matName) return;
+        const clean = matName.replace(/\(.*\)/g, "").trim();
+        if (!map[clean]) map[clean] = [];
+        if (!map[clean].some(x => x.target === entry.target && x.kind === entry.kind)) {
+          map[clean].push(entry);
+        }
+      };
+      getAllMonsters().forEach(m => {
+        (m.specialRecipes || []).forEach(pair => {
+          pair.forEach(p => {
+            add(p, { kind: "特殊", target: m.name, rank: m.rank, family: m.family, recipe: pair });
+          });
+        });
+        if (m.fourRecipe) {
+          m.fourRecipe.forEach(gp => {
+            add(gp, { kind: "4体", target: m.name, rank: m.rank, family: m.family, recipe: m.fourRecipe });
+          });
+        }
+      });
+      return map;
+    }
+
+    function showToast(msg, color = "bg-slate-900") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `toast-enter px-3.5 py-2 rounded-lg text-white text-xs font-semibold shadow-lg ${color}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s ease";
+        setTimeout(() => el.remove(), 260);
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // Header & Progress Updates
+    // =========================================================================
+    function updateHeaderStats() {
+      const all = getAllMonsters();
+      const ownedCount = all.filter(m => state.owned[m.name]).length;
+      const goalCount = all.filter(m => state.goals[m.name]).length;
+      const easyAll = all.filter(isEasyRecommended);
+      const easyOwned = easyAll.filter(m => state.owned[m.name]).length;
+
+      document.getElementById("headerProgress").textContent = `所持 ${ownedCount} / ${all.length}`;
+      document.getElementById("headerGoals").textContent = `目標 ${goalCount}`;
+
+      const pct = all.length ? Math.round((ownedCount / all.length) * 100) : 0;
+      document.getElementById("statOwnedCount").textContent = ownedCount;
+      document.getElementById("statTotalCount").textContent = all.length;
+      document.getElementById("statOwnedPct").textContent = `${pct}%`;
+      document.getElementById("statOwnedBar").style.width = `${pct}%`;
+      document.getElementById("statGoalCount").textContent = goalCount;
+      document.getElementById("statEasyOwned").textContent = easyOwned;
+      document.getElementById("statEasyTotal").textContent = easyAll.length;
+
+      const ranks = ["G", "F", "E", "D", "C", "B", "A", "S", "X"];
+      const grid = document.getElementById("rankProgressGrid");
+      grid.innerHTML = ranks.map(r => {
+        const list = all.filter(m => m.rank === r);
+        const o = list.filter(m => state.owned[m.name]).length;
+        const p = list.length ? Math.round((o / list.length) * 100) : 0;
+        return `
+          <div class="rounded-lg border border-slate-200 p-2 text-center bg-slate-50">
+            <span class="inline-block px-2 py-0.5 rounded text-xs font-bold rank-${r}">${r}</span>
+            <div class="text-xs font-bold text-slate-800 mt-1">${o}/${list.length}</div>
+            <div class="mt-1 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-blue-600" style="width:${p}%"></div>
+            </div>
+          </div>`;
+      }).join("");
+
+      const dl = document.getElementById("monsterNameList");
+      const names = new Set(all.map(m => m.name));
+      Object.keys(buildReverseMap()).forEach(n => names.add(n));
+      dl.innerHTML = Array.from(names).sort().map(n => `<option value="${escapeHtml(n)}"></option>`).join("");
+    }
+
+    // =========================================================================
+    // Tab 1: Dex Table Rendering
+    // =========================================================================
+    function applyColumnVisibility() {
+      Object.entries(state.columns).forEach(([col, visible]) => {
+        document.querySelectorAll(`.col-${col}`).forEach(el => {
+          el.classList.toggle("hidden", !visible);
+        });
+        const cb = document.querySelector(`#colToggleMenu input[data-col="${col}"]`);
+        if (cb) cb.checked = visible;
+      });
+    }
+
+    function renderDex() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const fam = document.getElementById("filterFamily").value;
+      const rank = document.getElementById("filterRank").value;
+      const sort = document.getElementById("sortBy").value;
+      const revMap = buildReverseMap();
+
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", !q);
+
+      const includeFam = document.getElementById("storyIncludeFamily").checked;
+      const reachMemo = {};
+      document.getElementById("storyStageLabel").textContent = storyStage >= 7
+        ? "すべて表示（制限なし）"
+        : `${STORY_STAGE_NAMES[storyStage]} までで入手・配合可能`;
+
+      let list = getAllMonsters().filter(m => {
+        if (storyStage < 7) {
+          const info = getReachabilityInfo(m, includeFam, reachMemo);
+          if (info.stage > storyStage) return false;
+        }
+        if (fam && m.family !== fam) return false;
+        if (rank && m.rank !== rank) return false;
+        if (typeFilter === "scout" && !hasFieldScout(m)) return false;
+        if (typeFilter === "special" && !(m.specialRecipes && m.specialRecipes.length)) return false;
+        if (typeFilter === "four" && !m.fourRecipe) return false;
+        if (typeFilter === "easy" && !isEasyRecommended(m)) return false;
+
+        if (statusFilter === "owned" && !state.owned[m.name]) return false;
+        if (statusFilter === "missing" && state.owned[m.name]) return false;
+        if (statusFilter === "goal" && !state.goals[m.name]) return false;
+
+        if (q) {
+          const hay = [
+            String(m.no).padStart(3, "0"),
+            m.name,
+            m.family,
+            m.familyRecipe,
+            ...(m.specialRecipes || []).flat(),
+            ...(m.fourRecipe || []),
+            ...(m.locations || []),
+            ...(m.skills || []),
+            ...(m.traits || []),
+            ...(m.lTraits || [])
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sort === "no") return a.no - b.no;
+        if (sort === "rankDesc") return (RANK_ORDER[b.rank] || 0) - (RANK_ORDER[a.rank] || 0) || a.no - b.no;
+        if (sort === "rankAsc") return (RANK_ORDER[a.rank] || 0) - (RANK_ORDER[b.rank] || 0) || a.no - b.no;
+        if (sort === "ease") return getEaseScore(a) - getEaseScore(b) || a.no - b.no;
+        if (sort === "name") return a.name.localeCompare(b.name, "ja");
+        return a.no - b.no;
+      });
+
+      document.getElementById("dexResultCount").textContent = `${list.length} 件表示中（全 ${getAllMonsters().length} 件中）`;
+      const tbody = document.getElementById("dexTableBody");
+      const empty = document.getElementById("dexEmptyState");
+
+      const mobileWrap = document.getElementById("dexMobileCards");
+      if (!list.length) {
+        tbody.innerHTML = "";
+        if (mobileWrap) mobileWrap.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      tbody.innerHTML = list.map(m => {
+        const owned = !!state.owned[m.name];
+        const goal = !!state.goals[m.name];
+        const ease = getEaseBadge(m);
+        const revCount = (revMap[m.name] || []).length;
+        const fColor = FAMILY_COLORS[m.family] || "#64748b";
+
+        const recipeParts = [];
+        if (m.fourRecipe) {
+          const chips = m.fourRecipe.map(n => {
+            const o = !!state.owned[n];
+            return `<span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-medium ${o ? "bg-emerald-100 text-emerald-800" : "bg-amber-50 text-amber-900 border border-amber-200"}">${o ? "✓ " : ""}${escapeHtml(n)}</span>`;
+          }).join(" <span class='text-slate-400'>×</span> ");
+          recipeParts.push(`<div class="leading-relaxed"><span class="inline-block px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold mr-1">4体</span>${chips}</div>`);
+        }
+        if (m.specialRecipes && m.specialRecipes.length) {
+          m.specialRecipes.slice(0, 2).forEach(pair => {
+            const chips = pair.map(n => {
+              const clean = n.replace(/\(.*\)/g, "").trim();
+              const o = !!state.owned[clean];
+              return `<span class="${o ? "text-emerald-700 font-semibold" : "text-slate-800"}">${o ? "✓" : ""}${escapeHtml(n)}</span>`;
+            }).join(" × ");
+            recipeParts.push(`<div class="text-xs"><span class="inline-block px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold mr-1">特殊</span>${chips}</div>`);
+          });
+        }
+        if (m.familyRecipe) {
+          recipeParts.push(`<div class="text-[11px] text-slate-500"><span class="inline-block px-1 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold mr-1">系統</span>${escapeHtml(m.familyRecipe)}</div>`);
+        }
+        if (m.locations && m.locations.length) {
+          const locText = m.locations.slice(0, 2).map(escapeHtml).join(" / ");
+          const more = m.locations.length > 2 ? ` 他${m.locations.length - 2}` : "";
+          recipeParts.push(`<div class="text-[11px] text-emerald-700"><span class="inline-block px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold mr-1">場所</span>${locText}${more}</div>`);
+        }
+
+        const skillsHtml = (m.skills || []).length
+          ? m.skills.map(s => `<span class="inline-block px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[11px] font-medium mr-1 mb-0.5">${escapeHtml(s)}</span>`).join("")
+          : `<span class="text-slate-300 text-xs">—</span>`;
+
+        const traitsHtml = (m.traits || []).length
+          ? `<div class="text-[11px] text-slate-700">${m.traits.map(escapeHtml).join(" / ")}</div>`
+          : `<span class="text-slate-300 text-xs">—</span>`;
+
+        return `
+          <tr class="hover:bg-blue-50/50 cursor-pointer transition ${owned ? "bg-emerald-50/35" : ""}" data-monster-row="${escapeHtml(m.name)}">
+            <td class="py-2 px-2.5 text-center whitespace-nowrap" data-stop-prop>
+              <button type="button" data-toggle-owned="${escapeHtml(m.name)}" title="所持済に切替" class="w-7 h-7 rounded-lg border text-xs font-bold mr-1 transition ${owned ? "bg-emerald-600 border-emerald-600 text-white" : "bg-white border-slate-300 text-slate-400 hover:border-emerald-400"}">
+                ${owned ? "✓" : "○"}
+              </button>
+              <button type="button" data-toggle-goal="${escapeHtml(m.name)}" title="目標に切替" class="w-7 h-7 rounded-lg border text-xs font-bold transition ${goal ? "bg-amber-400 border-amber-400 text-white" : "bg-white border-slate-300 text-slate-300 hover:border-amber-400"}">
+                ★
+              </button>
+            </td>
+            <td class="py-2 px-2.5 font-mono text-xs text-slate-500">${String(m.no).padStart(3, "0")}</td>
+            <td class="py-2 px-3">
+              <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                <span>${escapeHtml(m.name)}</span>
+                ${state.notes[m.name] ? `<span title="メモあり" class="text-[10px] px-1 rounded bg-yellow-100 text-yellow-800">メモ</span>` : ""}
+              </div>
+            </td>
+            <td class="py-2 px-2 text-center">
+              <span class="inline-block px-2 py-0.5 rounded text-xs font-bold rank-${escapeHtml(m.rank)}">${escapeHtml(m.rank)}</span>
+            </td>
+            <td class="py-2 px-2.5 col-family whitespace-nowrap text-xs text-slate-700">
+              <span class="family-dot" style="background:${fColor}"></span>${escapeHtml(m.family)}
+            </td>
+            <td class="py-2 px-2.5 col-ease text-center whitespace-nowrap">
+              <div class="flex flex-col items-center gap-0.5">
+                <span class="inline-block px-2 py-0.5 rounded-full border text-[11px] font-semibold ${ease.cls}">${escapeHtml(ease.label)}</span>
+                ${(() => {
+                  const info = getReachabilityInfo(m, includeFam, reachMemo);
+                  if (info.stage <= 6) {
+                    const c = info.method === "スカウト" ? "bg-indigo-100 text-indigo-800" : "bg-slate-100 text-slate-600";
+                    return `<span class="text-[10px] px-1.5 py-0.5 rounded font-semibold ${c}">${STORY_STAGE_SHORT[info.stage]}〜 ${escapeHtml(info.method)}</span>`;
+                  }
+                  return "";
+                })()}
+              </div>
+            </td>
+            <td class="py-2 px-3 col-breed space-y-1">${recipeParts.join("") || `<span class="text-slate-400 text-xs">データ未設定</span>`}</td>
+            <td class="py-2 px-3 col-skills">${skillsHtml}</td>
+            <td class="py-2 px-3 col-traits">${traitsHtml}</td>
+            <td class="py-2 px-2.5 col-usedIn text-center" data-stop-prop>
+              ${revCount > 0
+                ? `<button type="button" data-jump-reverse="${escapeHtml(m.name)}" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-100">${revCount}件</button>`
+                : `<span class="text-slate-300 text-xs">0</span>`
+              }
+            </td>
+          </tr>`;
+      }).join("");
+
+      if (mobileWrap) {
+        mobileWrap.innerHTML = list.map(m => {
+          const owned = !!state.owned[m.name];
+          const goal = !!state.goals[m.name];
+          const ease = getEaseBadge(m);
+          const info = getReachabilityInfo(m, includeFam, reachMemo);
+          const revCount = (revMap[m.name] || []).length;
+          const fColor = FAMILY_COLORS[m.family] || "#64748b";
+          const recHtml = [];
+          if (m.fourRecipe) {
+            recHtml.push(`<div class="text-xs leading-relaxed"><span class="inline-block px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold mr-1">4体</span>${m.fourRecipe.map(n => `<span class="${state.owned[n] ? "text-emerald-700 font-bold" : "text-slate-800"}">${state.owned[n] ? "✓" : ""}${escapeHtml(n)}</span>`).join(" × ")}</div>`);
+          }
+          if (m.specialRecipes && m.specialRecipes.length) {
+            m.specialRecipes.slice(0, 1).forEach(pair => {
+              recHtml.push(`<div class="text-xs"><span class="inline-block px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold mr-1">特殊</span>${pair.map(escapeHtml).join(" × ")}</div>`);
+            });
+          }
+          if (m.locations && m.locations.length) {
+            recHtml.push(`<div class="text-[11px] text-emerald-700 truncate"><span class="inline-block px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold mr-1">場所</span>${escapeHtml(m.locations[0])}</div>`);
+          }
+          return `
+            <div class="bg-white border ${owned ? "border-emerald-300 bg-emerald-50/30" : "border-slate-200"} rounded-2xl p-3 shadow-sm space-y-2" data-open-monster="${escapeHtml(m.name)}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono text-[11px] text-slate-400">No.${String(m.no).padStart(3, "0")}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[11px] font-bold rank-${escapeHtml(m.rank)}">${escapeHtml(m.rank)}</span>
+                    <span class="text-[11px] text-slate-600"><span class="family-dot" style="background:${fColor}"></span>${escapeHtml(m.family)}</span>
+                  </div>
+                  <div class="text-base font-bold text-slate-900 mt-0.5 truncate">${escapeHtml(m.name)}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0" data-stop-prop>
+                  <button type="button" data-toggle-owned="${escapeHtml(m.name)}" class="tap-target rounded-xl border text-sm font-bold ${owned ? "bg-emerald-600 border-emerald-600 text-white" : "bg-white border-slate-300 text-slate-400"}">${owned ? "✓" : "○"}</button>
+                  <button type="button" data-toggle-goal="${escapeHtml(m.name)}" class="tap-target rounded-xl border text-sm font-bold ${goal ? "bg-amber-400 border-amber-400 text-white" : "bg-white border-slate-300 text-slate-300"}">★</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold ${ease.cls}">${escapeHtml(ease.label)}</span>
+                ${info.stage <= 6 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-800">${STORY_STAGE_SHORT[info.stage]}〜 ${escapeHtml(info.method)}</span>` : ""}
+                ${revCount > 0 ? `<button type="button" data-jump-reverse="${escapeHtml(m.name)}" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-indigo-700 border border-indigo-200">素材先 ${revCount}件</button>` : ""}
+              </div>
+              ${recHtml.length ? `<div class="space-y-1 pt-1 border-t border-slate-100">${recHtml.join("")}</div>` : ""}
+              ${(m.skills || []).length ? `<div class="flex flex-wrap gap-1 pt-0.5">${m.skills.map(s => `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-medium">${escapeHtml(s)}</span>`).join("")}</div>` : ""}
+            </div>`;
+        }).join("");
+      }
+
+      applyColumnVisibility();
+    }
+
+    // =========================================================================
+    // Monster Detail Modal
+    // =========================================================================
+    function openMonsterModal(name) {
+      const m = getMonsterByName(name);
+      const revMap = buildReverseMap();
+      const modal = document.getElementById("monsterModal");
+      const content = document.getElementById("monsterModalContent");
+      const owned = !!state.owned[name];
+      const goal = !!state.goals[name];
+
+      if (!m) {
+        // Material not yet in our base dataset
+        const usedIn = revMap[name] || [];
+        content.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">${escapeHtml(name)}</h2>
+              <p class="text-xs text-slate-500">このモンスターの詳細データは未収録ですが、所持チェックや逆引き確認ができます。</p>
+            </div>
+            <button type="button" id="closeModalBtn" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">×</button>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" data-modal-owned="${escapeHtml(name)}" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${owned ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-700 border-slate-300"}">${owned ? "✓ 所持済み" : "○ 未所持にする"}</button>
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold text-slate-700">このモンスターを素材に使う配合（${usedIn.length}件）</h3>
+            ${usedIn.map(u => `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs flex justify-between items-center"><span class="font-bold text-slate-800">${escapeHtml(u.target)}（${u.kind}）</span><button type="button" data-open-monster="${escapeHtml(u.target)}" class="text-blue-600 hover:underline font-semibold">詳細</button></div>`).join("") || `<p class="text-xs text-slate-400">該当なし</p>`}
+          </div>`;
+      } else {
+        const ease = getEaseBadge(m);
+        const usedIn = revMap[m.name] || [];
+        content.innerHTML = `
+          <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono text-xs text-slate-500">No.${String(m.no).padStart(3, "0")}</span>
+                <span class="px-2 py-0.5 rounded text-xs font-bold rank-${escapeHtml(m.rank)}">${escapeHtml(m.rank)}</span>
+                <span class="text-xs text-slate-600">${escapeHtml(m.family)}系</span>
+                <span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold ${ease.cls}">${escapeHtml(ease.label)}</span>
+              </div>
+              <h2 class="text-xl font-bold text-slate-900 mt-1">${escapeHtml(m.name)}</h2>
+            </div>
+            <button type="button" id="closeModalBtn" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 shrink-0">×</button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-modal-owned="${escapeHtml(m.name)}" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${owned ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-700 border-slate-300 hover:bg-emerald-50"}">
+              ${owned ? "✓ 所持済み・配合済み" : "○ 所持済みにする"}
+            </button>
+            <button type="button" data-modal-goal="${escapeHtml(m.name)}" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${goal ? "bg-amber-400 text-white border-amber-400" : "bg-white text-slate-700 border-slate-300 hover:bg-amber-50"}">
+              ${goal ? "★ 目標に設定中" : "☆ 目標に追加"}
+            </button>
+          </div>
+
+          ${m.fourRecipe ? `
+            <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-2">
+              <div class="text-xs font-bold text-amber-900">4体配合（祖父母4体を2体ずつ配合→親Lv10以上同士を配合）</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${m.fourRecipe.map(gp => {
+                  const o = !!state.owned[gp];
+                  return `<button type="button" data-open-monster="${escapeHtml(gp)}" class="p-2 rounded-lg border text-xs font-bold text-left transition ${o ? "bg-emerald-100 border-emerald-300 text-emerald-900" : "bg-white border-amber-200 text-slate-800 hover:border-blue-400"}">
+                    <div>${o ? "✓ 所持" : "未所持"}</div>
+                    <div class="mt-0.5 truncate">${escapeHtml(gp)}</div>
+                  </button>`;
+                }).join("")}
+              </div>
+            </div>` : ""}
+
+          ${m.specialRecipes && m.specialRecipes.length ? `
+            <div class="rounded-xl bg-blue-50 border border-blue-200 p-3 space-y-2">
+              <div class="text-xs font-bold text-blue-900">特殊配合パターン</div>
+              ${m.specialRecipes.map(pair => `
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                  ${pair.map(p => {
+                    const clean = p.replace(/\(.*\)/g, "").trim();
+                    const o = !!state.owned[clean];
+                    return `<button type="button" data-open-monster="${escapeHtml(clean)}" class="px-2.5 py-1 rounded-lg border font-semibold ${o ? "bg-emerald-100 border-emerald-300 text-emerald-900" : "bg-white border-blue-200 text-slate-800 hover:border-blue-500"}">${o ? "✓ " : ""}${escapeHtml(p)}</button>`;
+                  }).join("<span class='font-bold text-blue-400'>×</span>")}
+                </div>`).join("")}
+            </div>` : ""}
+
+          ${m.familyRecipe ? `<div class="text-xs text-slate-700 bg-slate-50 rounded-lg p-2.5 border border-slate-200"><span class="font-bold mr-1">系統配合:</span>${escapeHtml(m.familyRecipe)}</div>` : ""}
+
+          ${m.locations && m.locations.length ? `
+            <div class="space-y-1">
+              <div class="text-xs font-bold text-emerald-800">出現場所・入手方法</div>
+              <ul class="text-xs text-slate-700 space-y-1 bg-emerald-50/60 border border-emerald-200 rounded-lg p-2.5">
+                ${m.locations.map(l => `<li>• ${escapeHtml(l)}</li>`).join("")}
+              </ul>
+            </div>` : ""}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="bg-slate-50 rounded-lg p-2.5 border border-slate-200">
+              <div class="font-bold text-slate-700 mb-1">所持スキル</div>
+              <div>${(m.skills || []).length ? m.skills.map(s => `<span class="inline-block px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-semibold mr-1 mb-1">${escapeHtml(s)}</span>`).join("") : "—"}</div>
+            </div>
+            <div class="bg-slate-50 rounded-lg p-2.5 border border-slate-200">
+              <div class="font-bold text-slate-700 mb-1">特性 / Lサイズ特性</div>
+              <div class="text-slate-700">${(m.traits || []).length ? `S: ${m.traits.map(escapeHtml).join(" / ")}` : "S: —"}</div>
+              <div class="text-slate-500 mt-0.5">${(m.lTraits || []).length ? `L: ${m.lTraits.map(escapeHtml).join(" / ")}` : "L: —"}</div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold text-slate-700">このモンスターを素材にする配合（逆引き ${usedIn.length}件）</div>
+            ${usedIn.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              ${usedIn.map(u => `<button type="button" data-open-monster="${escapeHtml(u.target)}" class="p-2 rounded-lg border border-slate-200 bg-white hover:bg-blue-50 text-left text-xs flex items-center justify-between gap-2">
+                <span><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${u.kind === "4体" ? "bg-amber-100 text-amber-800" : "bg-blue-100 text-blue-800"} mr-1">${u.kind}</span><span class="font-bold text-slate-800">${escapeHtml(u.target)}</span></span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold rank-${escapeHtml(u.rank)}">${escapeHtml(u.rank)}</span>
+              </button>`).join("")}
+            </div>` : `<p class="text-xs text-slate-400">収録データ内にこのモンスターを素材にする配合はありません。</p>`}
+          </div>
+
+          <div class="space-y-1 pt-2 border-t border-slate-100">
+            <label class="block text-xs font-bold text-slate-700">自分用メモ（捕まえた場所・付けたいスキル等）</label>
+            <div class="flex gap-2">
+              <input id="modalNoteInput" type="text" value="${escapeHtml(state.notes[m.name] || "")}" placeholder="例：〇〇スキル継承用で牧場に確保済み" class="flex-1 py-1.5 px-3 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+              <button type="button" data-save-note="${escapeHtml(m.name)}" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900">保存</button>
+            </div>
+          </div>`;
+      }
+
+      if (!modal.open) modal.showModal();
+    }
+
+    // =========================================================================
+    // Tab 2: Reverse Breeding Lookup
+    // =========================================================================
+    function renderReverse() {
+      const q = document.getElementById("reverseSearchInput").value.trim();
+      const container = document.getElementById("reverseResultContainer");
+      const revMap = buildReverseMap();
+
+      if (!q) {
+        const popular = ["バブルスライム", "キングスライム", "ダークスライム", "メタルキング", "デスピサロ", "スラッピー"];
+        container.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-xl p-5 text-center space-y-3">
+            <div class="text-sm font-bold text-slate-800">手持ちのモンスター名を入力すると、何の配合素材になるか一発で分かります</div>
+            <p class="text-xs text-slate-500">祖父母4体を使う「4体配合」の残り素材も、あなたの所持チェックと連動して緑（所持済）/ 赤（未所持）で表示されます。</p>
+            <div class="flex flex-wrap justify-center gap-2 pt-1">
+              ${popular.map(n => `<button type="button" data-pick="${escapeHtml(n)}" class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold hover:bg-blue-100">${escapeHtml(n)}（${(revMap[n] || []).length}件）</button>`).join("")}
+            </div>
+          </div>`;
+        return;
+      }
+
+      const matches = Object.keys(revMap).filter(k => k.toLowerCase().includes(q.toLowerCase()));
+      if (!matches.length) {
+        container.innerHTML = `<div class="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">「${escapeHtml(q)}」を素材に使う配合は収録データ内に見つかりませんでした。</div>`;
+        return;
+      }
+
+      container.innerHTML = matches.map(matName => {
+        const items = revMap[matName];
+        const owned = !!state.owned[matName];
+        return `
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-base font-bold text-slate-900">${escapeHtml(matName)}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full font-semibold ${owned ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"}">${owned ? "✓ 手持ちあり" : "未所持"}</span>
+              </div>
+              <span class="text-xs font-bold text-indigo-700">${items.length}件の配合素材</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${items.map(it => {
+                const targetOwned = !!state.owned[it.target];
+                const othersHtml = it.recipe.map(r => {
+                  const clean = r.replace(/\(.*\)/g, "").trim();
+                  const isSelf = clean === matName;
+                  const o = !!state.owned[clean];
+                  return `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold ${isSelf ? "bg-blue-600 text-white" : o ? "bg-emerald-100 text-emerald-800" : "bg-rose-50 text-rose-700 border border-rose-200"}">${isSelf ? "★" : o ? "✓" : "未"} ${escapeHtml(r)}</span>`;
+                }).join(" <span class='text-slate-300'>×</span> ");
+                return `
+                  <div class="card-hover p-3 rounded-xl border ${targetOwned ? "border-emerald-200 bg-emerald-50/40" : "border-slate-200 bg-slate-50/50"} space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <button type="button" data-open-monster="${escapeHtml(it.target)}" class="flex items-center gap-1.5 text-left hover:text-blue-700">
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${it.kind === "4体" ? "bg-amber-500 text-white" : "bg-blue-600 text-white"}">${it.kind}</span>
+                        <span class="font-bold text-sm text-slate-900">${escapeHtml(it.target)}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold rank-${escapeHtml(it.rank)}">${escapeHtml(it.rank)}</span>
+                      </button>
+                      <span class="text-[11px] font-bold ${targetOwned ? "text-emerald-700" : "text-slate-400"}">${targetOwned ? "✓ 完成済" : "未入手"}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1">${othersHtml}</div>
+                  </div>`;
+              }).join("")}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    // =========================================================================
+    // Tab 3: Skill Reverse Lookup
+    // =========================================================================
+    function findMonstersWithSkill(skillName) {
+      return getAllMonsters()
+        .filter(m => (m.skills || []).some(s => s === skillName))
+        .sort((a, b) => getEaseScore(a) - getEaseScore(b));
+    }
+
+    function renderSkillList() {
+      const q = document.getElementById("skillSearchInput").value.trim().toLowerCase();
+      const filtered = SKILL_RECIPES.filter(s => {
+        if (skillCategory !== "all" && s.category !== skillCategory) return false;
+        if (q) {
+          const hay = [s.name, s.category, s.method, s.証 || "", ...(s.reqSkills || []), ...(s.skillsLearned || [])].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("skillCountLabel").textContent = `${filtered.length} 件`;
+      const container = document.getElementById("skillListContainer");
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">一致するスキルがありません。</div>`;
+        return;
+      }
+
+      if (!filtered.some(s => s.name === selectedSkillName)) {
+        selectedSkillName = filtered[0].name;
+      }
+
+      container.innerHTML = filtered.map(s => {
+        const active = s.name === selectedSkillName;
+        const badgeCls = s.category === "SP" ? "bg-amber-100 text-amber-800" : s.category === "ソード" ? "bg-emerald-100 text-emerald-800" : "bg-blue-100 text-blue-800";
+        return `
+          <button type="button" data-select-skill="${escapeHtml(s.name)}" class="w-full text-left px-3.5 py-2.5 transition flex items-center justify-between gap-2 ${active ? "bg-blue-50 border-l-4 border-blue-600" : "hover:bg-slate-50 border-l-4 border-transparent"}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${badgeCls}">${escapeHtml(s.category)}</span>
+                <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(s.name)}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 truncate mt-0.5">${s.reqSkills.length ? `前提: ${s.reqSkills.join(" / ")}` : "基本スキル（直接スカウト可）"}</div>
+            </div>
+            <span class="text-slate-300 text-sm shrink-0">›</span>
+          </button>`;
+      }).join("");
+
+      renderSkillDetail();
+    }
+
+    function renderSkillTreeStep(skillName, depth = 0) {
+      if (depth > 3) return "";
+      const recipe = SKILL_RECIPES.find(r => r.name === skillName);
+      const holders = findMonstersWithSkill(skillName);
+      const directCatch = holders.filter(hasFieldScout);
+
+      if (recipe && recipe.reqSkills && recipe.reqSkills.length) {
+        const modeLabel = recipe.reqMode === "any2" ? "以下の候補からいずれか2種をSP最大" : "以下のすべてをSP最大";
+        return `
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2 ${depth > 0 ? "ml-3 sm:ml-5 border-l-4 border-l-blue-300" : ""}">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="font-bold text-xs sm:text-sm text-slate-900">${escapeHtml(skillName)}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 font-semibold">${modeLabel}</span>
+            </div>
+            <div class="space-y-2">
+              ${recipe.reqSkills.map(req => {
+                const subRecipe = SKILL_RECIPES.find(r => r.name === req);
+                if (subRecipe && subRecipe.category !== "ソード") {
+                  return renderSkillTreeStep(req, depth + 1);
+                }
+                const subHolders = findMonstersWithSkill(req);
+                const bestCatch = subHolders.find(hasFieldScout);
+                return `
+                  <div class="bg-white rounded-lg border border-slate-200 p-2.5 text-xs space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-indigo-800">${escapeHtml(req)}${subRecipe ? `（最大${subRecipe.maxSp}P）` : ""}</span>
+                      ${bestCatch ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">捕獲おすすめあり</span>` : ""}
+                    </div>
+                    ${subHolders.length ? `
+                      <div class="flex flex-wrap gap-1.5 pt-0.5">
+                        ${subHolders.slice(0, 4).map(h => {
+                          const owned = !!state.owned[h.name];
+                          const loc = h.locations && h.locations[0] ? h.locations[0] : (h.familyRecipe || "特殊配合");
+                          return `<button type="button" data-open-monster="${escapeHtml(h.name)}" class="px-2 py-1 rounded-md border text-[11px] text-left transition ${owned ? "bg-emerald-100 border-emerald-300 text-emerald-900" : hasFieldScout(h) ? "bg-emerald-50/70 border-emerald-200 text-slate-800 hover:bg-emerald-100" : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"}">
+                            <span class="font-bold">${owned ? "✓ " : ""}${escapeHtml(h.name)}</span>
+                            ${(() => {
+                              const s = getScoutStage(h);
+                              if (storyStage < 7 && s <= storyStage) return `<span class="ml-1 px-1 rounded bg-indigo-600 text-white text-[9px] font-bold">今の地域で捕獲可</span>`;
+                              if (storyStage < 7 && s < 99 && s > storyStage) return `<span class="ml-1 px-1 rounded bg-slate-200 text-slate-600 text-[9px]">${STORY_STAGE_SHORT[s]}〜</span>`;
+                              return "";
+                            })()}
+                            <span class="text-[10px] text-slate-500 ml-1">${escapeHtml(loc)}</span>
+                          </button>`;
+                        }).join("")}
+                      </div>` : `<div class="text-[11px] text-slate-500">スキル一覧や他国マスター・卵から該当スキル持ちを確保してください。</div>`}
+                  </div>`;
+              }).join("")}
+            </div>
+          </div>`;
+      }
+
+      if (holders.length) {
+        return `
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 space-y-2">
+            <div class="text-xs font-bold text-emerald-900">このスキルを持つおすすめ捕獲モンスター（${directCatch.length > 0 ? "スカウト可優先" : "配合元"}）</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${holders.map(h => {
+                const owned = !!state.owned[h.name];
+                const isBest = !!h.recommendedTag || isEasyRecommended(h);
+                return `
+                  <button type="button" data-open-monster="${escapeHtml(h.name)}" class="p-2.5 rounded-lg border text-left transition ${owned ? "bg-emerald-100 border-emerald-300" : isBest ? "bg-white border-emerald-400 shadow-sm hover:bg-emerald-50" : "bg-white border-slate-200 hover:bg-slate-50"}">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="font-bold text-xs text-slate-900">${owned ? "✓ " : ""}${escapeHtml(h.name)} <span class="font-normal text-slate-500">(${h.rank})</span></span>
+                      ${isBest ? `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">おすすめ</span>` : ""}
+                    </div>
+                    <div class="text-[11px] text-slate-600 mt-0.5">${escapeHtml((h.locations && h.locations[0]) || (h.specialRecipes[0] ? "特殊: " + h.specialRecipes[0].join("×") : h.familyRecipe) || "配合")}</div>
+                  </button>`;
+              }).join("")}
+            </div>
+          </div>`;
+      }
+      return "";
+    }
+
+    function renderSkillDetail() {
+      const panel = document.getElementById("skillDetailPanel");
+      const s = SKILL_RECIPES.find(r => r.name === selectedSkillName);
+      if (!s) {
+        panel.innerHTML = `<div class="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">左の一覧からスキルを選択してください。</div>`;
+        return;
+      }
+
+      const badgeCls = s.category === "SP" ? "bg-amber-500 text-white" : s.category === "ソード" ? "bg-emerald-600 text-white" : "bg-blue-600 text-white";
+      panel.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded text-xs font-bold ${badgeCls}">${escapeHtml(s.category)}</span>
+              <span class="text-xs font-semibold text-slate-500">最大必要SP: ${s.maxSp}P</span>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mt-1">${escapeHtml(s.name)}</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHtml(s.method)}</p>
+            ${s.証 ? `<div class="mt-2 inline-block px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">証での習得: ${escapeHtml(s.証)}</div>` : ""}
+          </div>
+
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold text-slate-800">進化ルート＆捕まえるべきモンスター（ひと目で確認）</h4>
+            ${renderSkillTreeStep(s.name, 0)}
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <h4 class="text-xs font-bold text-slate-800">覚えられる特技・パッシブ（括弧内は必要SP）</h4>
+            <div class="flex flex-wrap gap-1.5">
+              ${s.skillsLearned.map(t => `<span class="px-2 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">${escapeHtml(t)}</span>`).join("")}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // =========================================================================
+    // Tab Switching & Event Wiring
+    // =========================================================================
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      ["dex", "reverse", "skill", "manage"].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tab);
+      });
+      if (tab === "dex") renderDex();
+      if (tab === "reverse") renderReverse();
+      if (tab === "skill") renderSkillList();
+      if (tab === "manage") updateHeaderStats();
+    }
+
+    function toggleOwned(name) {
+      if (state.owned[name]) {
+        delete state.owned[name];
+        showToast(`${name} を未所持に戻しました`, "bg-slate-700");
+      } else {
+        state.owned[name] = true;
+        showToast(`✓ ${name} を所持済みにしました`, "bg-emerald-700");
+      }
+      saveState();
+      updateHeaderStats();
+      if (activeTab === "dex") renderDex();
+      if (activeTab === "reverse") renderReverse();
+      if (activeTab === "skill") renderSkillDetail();
+    }
+
+    function toggleGoal(name) {
+      if (state.goals[name]) {
+        delete state.goals[name];
+        showToast(`${name} を目標から外しました`, "bg-slate-700");
+      } else {
+        state.goals[name] = true;
+        showToast(`★ ${name} を目標に追加しました`, "bg-amber-600");
+      }
+      saveState();
+      updateHeaderStats();
+      if (activeTab === "dex") renderDex();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Tab buttons
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // Filters
+      ["searchInput", "filterFamily", "filterRank", "sortBy"].forEach(id => {
+        document.getElementById(id).addEventListener("input", renderDex);
+        document.getElementById(id).addEventListener("change", renderDex);
+      });
+      document.getElementById("clearSearchBtn").addEventListener("click", () => {
+        document.getElementById("searchInput").value = "";
+        renderDex();
+      });
+      function updateStageButtons() {
+        document.querySelectorAll(".stage-btn").forEach(b => {
+          const active = Number(b.dataset.stage) === storyStage;
+          b.className = `stage-btn whitespace-nowrap shrink-0 px-3 py-2 md:py-1.5 rounded-lg text-xs transition ${active ? "font-bold bg-indigo-600 text-white shadow-sm" : "font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-50"}`;
+        });
+      }
+      document.getElementById("storyStageButtons").addEventListener("click", e => {
+        const b = e.target.closest(".stage-btn");
+        if (!b) return;
+        storyStage = Number(b.dataset.stage);
+        updateStageButtons();
+        renderDex();
+        if (activeTab === "skill") renderSkillDetail();
+        showToast(storyStage >= 7 ? "ストーリー絞り込みを解除しました" : `${STORY_STAGE_NAMES[storyStage]} までで絞り込みました`, "bg-indigo-700");
+      });
+      document.getElementById("storyIncludeFamily").addEventListener("change", renderDex);
+
+      document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("filterFamily").value = "";
+        document.getElementById("filterRank").value = "";
+        document.getElementById("sortBy").value = "no";
+        typeFilter = "all";
+        statusFilter = "all";
+        storyStage = 7;
+        updateStageButtons();
+        updatePillStyles();
+        renderDex();
+      });
+      document.getElementById("btnOnlyEasyQuick").addEventListener("click", () => {
+        typeFilter = "easy";
+        document.getElementById("sortBy").value = "ease";
+        updatePillStyles();
+        renderDex();
+        showToast("簡単に入手・スカウトできるおすすめ順に表示しました", "bg-emerald-700");
+      });
+
+      function updatePillStyles() {
+        document.querySelectorAll(".type-pill").forEach(p => {
+          const on = p.dataset.type === typeFilter;
+          p.className = `type-pill px-2.5 py-1 rounded-full text-xs font-semibold transition ${on ? "bg-slate-800 text-white" : p.dataset.type === "easy" ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`;
+        });
+        document.querySelectorAll(".status-pill").forEach(p => {
+          const on = p.dataset.status === statusFilter;
+          p.className = `status-pill px-2.5 py-1 rounded-full text-xs font-semibold transition ${on ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`;
+        });
+      }
+
+      document.getElementById("typeFilterPills").addEventListener("click", e => {
+        const tp = e.target.closest(".type-pill");
+        const sp = e.target.closest(".status-pill");
+        if (tp) { typeFilter = tp.dataset.type; updatePillStyles(); renderDex(); }
+        if (sp) { statusFilter = sp.dataset.status; updatePillStyles(); renderDex(); }
+      });
+
+      // Column toggle menu
+      const colBtn = document.getElementById("colToggleBtn");
+      const colMenu = document.getElementById("colToggleMenu");
+      colBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        colMenu.classList.toggle("hidden");
+      });
+      document.addEventListener("click", e => {
+        if (!colMenu.contains(e.target) && e.target !== colBtn) colMenu.classList.add("hidden");
+      });
+      colMenu.addEventListener("change", e => {
+        const cb = e.target;
+        if (cb.dataset.col) {
+          state.columns[cb.dataset.col] = cb.checked;
+          saveState();
+          applyColumnVisibility();
+        }
+      });
+
+      // Reverse lookup input
+      document.getElementById("reverseSearchInput").addEventListener("input", renderReverse);
+
+      // Skill lookup controls
+      document.getElementById("skillSearchInput").addEventListener("input", renderSkillList);
+      document.getElementById("skillCategoryPills").addEventListener("click", e => {
+        const pill = e.target.closest(".skill-cat-pill");
+        if (!pill) return;
+        skillCategory = pill.dataset.cat;
+        document.querySelectorAll(".skill-cat-pill").forEach(p => {
+          p.className = `skill-cat-pill px-2.5 py-1 rounded-full font-semibold ${p.dataset.cat === skillCategory ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`;
+        });
+        renderSkillList();
+      });
+
+      // Global delegated click handling
+      document.body.addEventListener("click", e => {
+        const ownBtn = e.target.closest("[data-toggle-owned]");
+        if (ownBtn) { e.stopPropagation(); toggleOwned(ownBtn.dataset.toggleOwned); return; }
+
+        const goalBtn = e.target.closest("[data-toggle-goal]");
+        if (goalBtn) { e.stopPropagation(); toggleGoal(goalBtn.dataset.toggleGoal); return; }
+
+        const jumpRev = e.target.closest("[data-jump-reverse]");
+        if (jumpRev) {
+          e.stopPropagation();
+          document.getElementById("reverseSearchInput").value = jumpRev.dataset.jumpReverse;
+          switchTab("reverse");
+          return;
+        }
+
+        const pick = e.target.closest("[data-pick]");
+        if (pick) {
+          document.getElementById("reverseSearchInput").value = pick.dataset.pick;
+          renderReverse();
+          return;
+        }
+
+        const skillPick = e.target.closest("[data-skill-pick]");
+        if (skillPick) {
+          selectedSkillName = skillPick.dataset.skillPick;
+          skillCategory = "all";
+          document.getElementById("skillSearchInput").value = "";
+          document.querySelectorAll(".skill-cat-pill").forEach(p => {
+            p.className = `skill-cat-pill px-2.5 py-1 rounded-full font-semibold ${p.dataset.cat === "all" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`;
+          });
+          renderSkillList();
+          return;
+        }
+
+        const selSkill = e.target.closest("[data-select-skill]");
+        if (selSkill) {
+          selectedSkillName = selSkill.dataset.selectSkill;
+          renderSkillList();
+          return;
+        }
+
+        const openM = e.target.closest("[data-open-monster]");
+        if (openM && !e.target.closest("[data-stop-prop]")) { openMonsterModal(openM.dataset.openMonster); return; }
+
+        const modalOwn = e.target.closest("[data-modal-owned]");
+        if (modalOwn) {
+          toggleOwned(modalOwn.dataset.modalOwned);
+          openMonsterModal(modalOwn.dataset.modalOwned);
+          return;
+        }
+
+        const modalGoal = e.target.closest("[data-modal-goal]");
+        if (modalGoal) {
+          toggleGoal(modalGoal.dataset.modalGoal);
+          openMonsterModal(modalGoal.dataset.modalGoal);
+          return;
+        }
+
+        const saveNoteBtn = e.target.closest("[data-save-note]");
+        if (saveNoteBtn) {
+          const name = saveNoteBtn.dataset.saveNote;
+          const val = document.getElementById("modalNoteInput").value.trim();
+          if (val) state.notes[name] = val; else delete state.notes[name];
+          saveState();
+          renderDex();
+          showToast("メモを保存しました", "bg-blue-700");
+          return;
+        }
+
+        if (e.target.id === "closeModalBtn") {
+          document.getElementById("monsterModal").close();
+          return;
+        }
+
+        const row = e.target.closest("tr[data-monster-row]");
+        if (row && !e.target.closest("[data-stop-prop]")) {
+          openMonsterModal(row.dataset.monsterRow);
+        }
+      });
+
+      // Add custom monster
+      document.getElementById("addMonsterForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const name = fd.get("name").trim();
+        const recipeStr = fd.get("recipe").trim();
+        const bType = fd.get("breedType");
+        const parts = recipeStr ? recipeStr.split(/[×xX,、]/).map(s => s.trim()).filter(Boolean) : [];
+        const newM = {
+          no: Number(fd.get("no")) || 999,
+          name,
+          family: fd.get("family"),
+          rank: fd.get("rank"),
+          familyRecipe: bType === "family" ? recipeStr : "",
+          specialRecipes: bType === "special" && parts.length >= 2 ? [parts.slice(0, 2)] : [],
+          fourRecipe: bType === "four" && parts.length >= 4 ? parts.slice(0, 4) : null,
+          locations: fd.get("location").trim() ? [fd.get("location").trim()] : [],
+          skills: fd.get("skills").trim() ? fd.get("skills").split("/").map(s => s.trim()).filter(Boolean) : [],
+          traits: [],
+          lTraits: []
+        };
+        state.customMonsters.push(newM);
+        saveState();
+        e.target.reset();
+        updateHeaderStats();
+        showToast(`${name} を配合表に追加しました`, "bg-blue-700");
+      });
+
+      // Export JSON
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "dqm4_breeding_backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("JSONバックアップを書き出しました", "bg-slate-800");
+      });
+
+      // Export CSV
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const rows = [["No", "名前", "ランク", "系統", "所持", "目標", "配合元", "出現場所", "スキル", "メモ"]];
+        getAllMonsters().forEach(m => {
+          const rec = m.fourRecipe ? `4体: ${m.fourRecipe.join("×")}` : (m.specialRecipes || []).map(p => p.join("×")).join(" / ") || m.familyRecipe;
+          rows.push([
+            m.no, m.name, m.rank, m.family,
+            state.owned[m.name] ? "○" : "",
+            state.goals[m.name] ? "★" : "",
+            rec,
+            (m.locations || []).join(" / "),
+            (m.skills || []).join(" / "),
+            state.notes[m.name] || ""
+          ]);
+        });
+        const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "dqm4_breeding_table.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("CSVファイルを書き出しました", "bg-emerald-700");
+      });
+
+      // Import JSON
+      document.getElementById("importJsonInput").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            state = {
+              owned: parsed.owned || {},
+              goals: parsed.goals || {},
+              notes: parsed.notes || {},
+              customMonsters: Array.isArray(parsed.customMonsters) ? parsed.customMonsters : [],
+              columns: { ...defaultState.columns, ...(parsed.columns || {}) }
+            };
+            saveState();
+            updateHeaderStats();
+            renderDex();
+            showToast("バックアップを読み込みました", "bg-blue-700");
+          } catch (err) {
+            showToast("JSONの読み込みに失敗しました", "bg-red-600");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      // Reset confirm modal
+      const confirmModal = document.getElementById("confirmModal");
+      document.getElementById("resetDataBtn").addEventListener("click", () => confirmModal.showModal());
+      document.getElementById("confirmCancelBtn").addEventListener("click", () => confirmModal.close());
+      document.getElementById("confirmOkBtn").addEventListener("click", () => {
+        state = structuredClone(defaultState);
+        saveState();
+        confirmModal.close();
+        updateHeaderStats();
+        renderDex();
+        showToast("データを初期化しました", "bg-red-600");
+      });
+
+      // Initial render
+      updateHeaderStats();
+      renderDex();
+      renderReverse();
+      renderSkillList();
+    });
+  </script>
+</body>
+</html>
